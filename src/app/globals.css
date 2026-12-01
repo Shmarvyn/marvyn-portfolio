@@ -1,0 +1,289 @@
+@import "tailwindcss";
+
+/*
+ * Semantic tokens, mirroring "WF Tokens" (Light / Dark) in the Figma file.
+ *   bg/page -> --page            text/primary   -> --ink
+ *   bg/subtle -> --subtle        text/secondary -> --ink-2
+ *   bg/muted -> --sunken         text/muted     -> --ink-3
+ *   surface/placeholder          border/default -> --line
+ *   footer/*  (footer stays dark in both themes)
+ */
+:root {
+  --page: #ffffff;
+  --subtle: #f5f5f5;
+  --sunken: #ebebeb;
+  --placeholder: #dddddd;
+  --line: #c6c6c6;
+  --ink: #141414;
+  --ink-2: #4d4d4d;
+  /* Figma uses #8c8c8c (3.4:1 on white). Darkened to hold WCAG AA for small labels. */
+  --ink-3: #6b6b6b;
+  --danger: #c62828;
+  --footer-bg: #141414;
+  --footer-ink: #ffffff;
+  --footer-ink-2: #c6c6c6;
+  --footer-ink-3: #8c8c8c;
+  --footer-line: #4d4d4d;
+  --nav-h: 64px;
+  --margin: 20px;
+  --gutter: 16px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --page: #0f0f0f;
+  --subtle: #171717;
+  --sunken: #1f1f1f;
+  --placeholder: #2a2a2a;
+  --line: #3a3a3a;
+  --ink: #f2f2f2;
+  --ink-2: #bdbdbd;
+  --ink-3: #8a8a8a;
+  --danger: #ff7a70;
+  --footer-bg: #1c1c1c;
+  --footer-ink: #f2f2f2;
+  --footer-ink-2: #bdbdbd;
+  --footer-ink-3: #8a8a8a;
+  --footer-line: #3a3a3a;
+  color-scheme: dark;
+}
+
+/* Before the theme script runs (or with JS off) follow the system setting. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --page: #0f0f0f;
+    --subtle: #171717;
+    --sunken: #1f1f1f;
+    --placeholder: #2a2a2a;
+    --line: #3a3a3a;
+    --ink: #f2f2f2;
+    --ink-2: #bdbdbd;
+    --ink-3: #8a8a8a;
+    --danger: #ff7a70;
+    --footer-bg: #1c1c1c;
+    --footer-ink: #f2f2f2;
+    --footer-ink-2: #bdbdbd;
+    --footer-ink-3: #8a8a8a;
+    --footer-line: #3a3a3a;
+    color-scheme: dark;
+  }
+}
+
+@media (min-width: 768px) {
+  :root {
+    --nav-h: 80px;
+    --margin: 80px;
+    --gutter: 24px;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-subtle: var(--subtle);
+  --color-sunken: var(--sunken);
+  --color-placeholder: var(--placeholder);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-danger: var(--danger);
+  --color-footer: var(--footer-bg);
+  --color-footer-ink: var(--footer-ink);
+  --color-footer-ink-2: var(--footer-ink-2);
+  --color-footer-ink-3: var(--footer-ink-3);
+  --color-footer-line: var(--footer-line);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --breakpoint-md: 768px;
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--nav-h) + 24px);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 26px;
+    letter-spacing: -0.003em;
+    background: var(--page);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--ink);
+    color: var(--page);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  .on-footer :focus-visible {
+    outline-color: var(--footer-ink);
+  }
+}
+
+/*
+ * Type scale (Figma text styles). Desktop values first, mobile overrides below md.
+ * Letter-spacing is the Figma px value expressed in em.
+ */
+@layer components {
+  .t-display {
+    font-weight: 500;
+    font-size: clamp(48px, min(12.2vw, 21svh), 176px);
+    line-height: 0.943;
+    letter-spacing: -0.05em;
+  }
+  .t-h1 {
+    font-weight: 500;
+    font-size: 44px;
+    line-height: 48px;
+    letter-spacing: -0.035em;
+  }
+  .t-h2 {
+    font-weight: 500;
+    font-size: 34px;
+    line-height: 38px;
+    letter-spacing: -0.03em;
+  }
+  .t-h3 {
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.015em;
+  }
+  .t-lead {
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 28px;
+    letter-spacing: -0.01em;
+  }
+  .t-body {
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 26px;
+    letter-spacing: -0.003em;
+  }
+  .t-small {
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  .t-stat {
+    font-weight: 500;
+    font-size: 56px;
+    line-height: 56px;
+    letter-spacing: -0.05em;
+  }
+  .t-label {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .t-nav {
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 20px;
+    letter-spacing: -0.002em;
+  }
+  .t-wordmark {
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 28px;
+    letter-spacing: -0.015em;
+  }
+
+  @media (min-width: 768px) {
+    .t-h1 {
+      font-size: 76px;
+      line-height: 80px;
+      letter-spacing: -0.04em;
+    }
+    .t-h2 {
+      font-size: 48px;
+      line-height: 54px;
+      letter-spacing: -0.03em;
+    }
+    .t-h3 {
+      font-size: 26px;
+      line-height: 32px;
+      letter-spacing: -0.015em;
+    }
+    .t-lead {
+      font-size: 22px;
+      line-height: 32px;
+      letter-spacing: -0.01em;
+    }
+    .t-stat {
+      font-size: 64px;
+      line-height: 64px;
+    }
+  }
+
+  /* 12-column grid: 4 cols / 20px margins / 16px gutters on mobile, 12 / 80 / 24 from md. */
+  .grid-12 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    padding-inline: var(--margin);
+    width: 100%;
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+  @media (min-width: 768px) {
+    .grid-12 {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+  .page-x {
+    padding-inline: var(--margin);
+    width: 100%;
+    max-width: 1920px;
+    margin-inline: auto;
+  }
+
+  .tt-btn {
+    color: var(--ink-2);
+    background: transparent;
+  }
+  .tt-btn[data-mode="light"] {
+    background: var(--ink);
+    color: var(--page);
+  }
+  :root[data-theme="dark"] .tt-btn[data-mode="light"] {
+    background: transparent;
+    color: var(--ink-2);
+  }
+  :root[data-theme="dark"] .tt-btn[data-mode="dark"] {
+    background: var(--ink);
+    color: var(--page);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .tt-btn[data-mode="light"] {
+      background: transparent;
+      color: var(--ink-2);
+    }
+    :root:not([data-theme]) .tt-btn[data-mode="dark"] {
+      background: var(--ink);
+      color: var(--page);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
