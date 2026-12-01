@@ -18,6 +18,22 @@ const RATIO: Record<GalleryRatio, string> = {
   tall: "aspect-[2/3]",
 };
 
+// Desktop tiles use the Figma heights (200 / 300 / 375 / 450) against the
+// 5 / 3 / 4 column widths at 1440, expressed as aspect ratios so they scale.
+const TILE_HEIGHT: Record<GalleryRatio, number> = {
+  landscape: 200,
+  square: 300,
+  portrait: 375,
+  tall: 450,
+};
+const COLUMN_WIDTH = [519.333, 302, 410.667] as const;
+const RATIO_VALUE: Record<GalleryRatio, number> = {
+  landscape: 3 / 2,
+  square: 1,
+  portrait: 4 / 5,
+  tall: 2 / 3,
+};
+
 const COLUMN_STYLE = [
   "md:col-span-5",
   "md:col-span-3 md:pt-40",
@@ -79,15 +95,13 @@ function Lightbox({
     return () => document.removeEventListener("keydown", onKey);
   }, [go, onClose]);
 
-  const portrait = item.ratio === "portrait" || item.ratio === "tall";
-
   return createPortal(
     <div
       data-lightbox
       role="dialog"
       aria-modal="true"
       aria-label={`Image ${index + 1} of ${count}`}
-      className="fixed inset-0 z-[80] flex flex-col bg-page/95 backdrop-blur-sm"
+      className="fixed inset-0 z-[80] flex flex-col bg-page"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -123,15 +137,10 @@ function Lightbox({
         <figure className="flex max-h-full min-h-0 flex-col items-center gap-3">
           <Placeholder
             label="Image"
-            className={`${portrait ? "h-[min(68svh,720px)]" : "w-[min(86vw,1000px)]"} ${
-              item.ratio === "tall"
-                ? "aspect-[2/3]"
-                : item.ratio === "portrait"
-                  ? "aspect-[4/5]"
-                  : item.ratio === "square"
-                    ? "aspect-square max-h-[68svh]"
-                    : "aspect-[3/2] max-h-[68svh]"
-            }`}
+            style={{
+              aspectRatio: RATIO_VALUE[item.ratio],
+              height: `min(68svh, calc(min(86vw, 1000px) / ${RATIO_VALUE[item.ratio]}))`,
+            }}
           />
           <figcaption className="t-small text-ink-2">
             {item.caption} · {item.category}
@@ -190,7 +199,7 @@ export function GalleryBrowser() {
   return (
     <>
       <div className="page-x pb-12 md:pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 md:gap-x-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 md:gap-x-[var(--gutter)]">
           <div
             role="group"
             aria-label="Filter gallery"
@@ -209,7 +218,7 @@ export function GalleryBrowser() {
         <p className="sr-only" aria-live="polite">
           Showing {flat.length} {flat.length === 1 ? "image" : "images"}
         </p>
-        <div className="columns-2 gap-x-4 md:grid md:columns-auto md:grid-cols-12 md:items-start md:gap-x-6">
+        <div className="columns-2 gap-x-4 md:grid md:columns-auto md:grid-cols-12 md:items-start md:gap-x-[var(--gutter)]">
           {columns.map((items, c) => (
             <ul
               key={c}
@@ -230,7 +239,12 @@ export function GalleryBrowser() {
                     >
                       <Placeholder
                         label="Image"
-                        className={`w-full transition-colors duration-200 group-hover:bg-sunken ${RATIO[item.ratio]}`}
+                        className={`w-full transition-colors duration-200 group-hover:bg-sunken md:aspect-(--ar) ${RATIO[item.ratio]}`}
+                        style={
+                          {
+                            "--ar": COLUMN_WIDTH[c] / TILE_HEIGHT[item.ratio],
+                          } as React.CSSProperties
+                        }
                       />
                       <span className="t-small text-ink-3">{item.caption}</span>
                     </button>

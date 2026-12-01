@@ -22,7 +22,7 @@ export function ProjectBrowser() {
   return (
     <>
       <div className="page-x pb-12 md:pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 md:gap-x-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 md:gap-x-[var(--gutter)]">
           <div
             role="group"
             aria-label="Filter projects"
@@ -44,9 +44,13 @@ export function ProjectBrowser() {
         {rows.map((row, r) => {
           const mirrored = r % 2 === 1;
           const [first, second] = row;
-          const sizes = mirrored ? (["small", "large"] as const) : (["large", "small"] as const);
+          const sizes: readonly ("large" | "small")[] = !second
+            ? (["large"] as const)
+            : mirrored
+              ? (["small", "large"] as const)
+              : (["large", "small"] as const);
           return (
-            <div key={`${filter}-${r}`} className="grid grid-cols-1 gap-14 md:grid-cols-12 md:gap-x-6">
+            <div key={`${filter}-${r}`} className="grid grid-cols-1 gap-14 md:grid-cols-12 md:gap-x-[var(--gutter)]">
               <div className={`${sizes[0] === "large" ? "md:col-span-7" : "md:col-span-5"}`}>
                 <ProjectCard project={first} size={sizes[0]} />
               </div>

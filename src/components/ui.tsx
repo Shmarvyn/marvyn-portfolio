@@ -44,12 +44,15 @@ export function Chip({
 export function Placeholder({
   label = "IMAGE",
   className = "",
+  style,
 }: {
   label?: string;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   return (
     <div
+      style={style}
       role="img"
       aria-label={`Image placeholder: ${label}`}
       className={`t-label flex items-center justify-center border border-line bg-placeholder px-3 text-center text-ink-2 ${className}`}
