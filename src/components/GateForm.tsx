@@ -1,12 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AlertIcon } from "./icons";
 import { Button } from "./Button";
 
 export function GateForm({ next, initialError }: { next: string; initialError: boolean }) {
-  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState(initialError);
   const [visible, setVisible] = useState(false);
@@ -28,8 +26,9 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
         body: JSON.stringify({ password, next }),
       });
       if (response.ok) {
-        router.replace(next);
-        router.refresh();
+        // Hard navigation: the client router may hold a prefetched redirect to
+        // this gate for the target URL, which would bounce the visitor back.
+        window.location.replace(next);
         return;
       }
       setError(true);
