@@ -22,7 +22,7 @@ export default async function UnlockPage({
 
   return (
     <section className="page-x pb-24 pt-[calc(var(--nav-h)+56px)] md:pb-40 md:pt-[calc(var(--nav-h)+112px)]">
-      <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-x-6">
+      <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-x-[var(--gutter)]">
         <div className="flex flex-col gap-6 md:col-span-6 md:gap-8">
           <p className="t-label flex items-center gap-3 text-ink-2">
             <LockIcon />

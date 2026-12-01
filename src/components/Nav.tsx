@@ -94,8 +94,8 @@ export function Nav() {
             {SITE.name}
           </Link>
 
-          <div className="hidden items-center gap-10 md:flex">
-            <nav aria-label="Primary" className="flex items-center gap-10">
+          <div className="hidden items-center gap-6 lg:gap-10 md:flex">
+            <nav aria-label="Primary" className="flex items-center gap-6 lg:gap-10">
               {NAV_LINKS.map((link) => {
                 const active = isActive(pathname, link.href);
                 return (
@@ -116,17 +116,11 @@ export function Nav() {
                 );
               })}
             </nav>
-            <div
-              className={`transition-opacity duration-[160ms] ${
-                showCta ? "opacity-100" : "pointer-events-none opacity-0"
-              }`}
-              aria-hidden={!showCta}
-              inert={!showCta}
-            >
-              <ButtonLink href={GATED_PREFIX} compact tabIndex={showCta ? 0 : -1}>
+            {showCta && (
+              <ButtonLink href={GATED_PREFIX} compact className="animate-[nav-cta-in_160ms_ease-out]">
                 View Selected Work
               </ButtonLink>
-            </div>
+            )}
             <ThemeToggle />
           </div>
 

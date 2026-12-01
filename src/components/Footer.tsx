@@ -16,7 +16,7 @@ export function Footer() {
   return (
     <footer className="on-footer bg-footer text-footer-ink">
       <div className="page-x flex flex-col gap-10 pb-8 pt-14 md:gap-24 md:pb-10 md:pt-[120px]">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-x-6">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-x-[var(--gutter)]">
           <div className="flex flex-col items-start gap-6 md:col-span-7">
             <h2 className="t-h1 text-footer-ink">Let’s work together.</h2>
             <p className="t-lead text-footer-ink-2">

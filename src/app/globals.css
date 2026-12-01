@@ -72,8 +72,9 @@
 @media (min-width: 768px) {
   :root {
     --nav-h: 80px;
-    --margin: 80px;
-    --gutter: 24px;
+    /* 80px margins / 24px gutters at 1440; eases down toward tablet widths. */
+    --margin: clamp(32px, 5.556vw, 80px);
+    --gutter: clamp(16px, 1.667vw, 24px);
   }
 }
 
@@ -95,6 +96,15 @@
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --breakpoint-md: 768px;
+}
+
+@keyframes nav-cta-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @layer base {
@@ -203,28 +213,28 @@
 
   @media (min-width: 768px) {
     .t-h1 {
-      font-size: 76px;
-      line-height: 80px;
+      font-size: clamp(44px, 5.278vw, 76px);
+      line-height: 1.0526;
       letter-spacing: -0.04em;
     }
     .t-h2 {
-      font-size: 48px;
-      line-height: 54px;
+      font-size: clamp(34px, 3.333vw, 48px);
+      line-height: 1.125;
       letter-spacing: -0.03em;
     }
     .t-h3 {
-      font-size: 26px;
-      line-height: 32px;
+      font-size: clamp(22px, 1.806vw, 26px);
+      line-height: 1.23;
       letter-spacing: -0.015em;
     }
     .t-lead {
-      font-size: 22px;
-      line-height: 32px;
+      font-size: clamp(19px, 1.528vw, 22px);
+      line-height: 1.4545;
       letter-spacing: -0.01em;
     }
     .t-stat {
-      font-size: 64px;
-      line-height: 64px;
+      font-size: clamp(40px, 4.444vw, 64px);
+      line-height: 1;
     }
   }
 
