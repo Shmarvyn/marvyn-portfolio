@@ -2,14 +2,14 @@
 
 import { useEffect, useRef } from "react";
 
-const SPACING = 64;
-const REST_RADIUS = 1.5; // 3px dots
-const MAX_RADIUS = 6; // ~12px when fully lit
+const SPACING = 40;
+const REST_RADIUS = 1; // 2px dots
+const MAX_RADIUS = 3.75; // ~7.5px when fully lit
 const REST_ALPHA = 0.2;
 const HEAT_MAX_ALPHA = 0.92;
 const MOUSE_INFLUENCE = 240;
 const TOUCH_INFLUENCE = 120;
-const MAX_PUSH = 26;
+const MAX_PUSH = 16;
 const FADE_IN_MS = 200;
 const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
@@ -34,15 +34,22 @@ const SWELL_MAX = 0.22; // extra field radius at high pointer speed
 const SWELL_SPEED = 2600; // px/s that reaches full swell
 const BLOB_PUSH = 0.45; // share of MAX_PUSH used by the blob
 
-const RIPPLE_SPEED = 380; // px/s ring expansion
-const RIPPLE_LIFE_MS = 1300;
-const RIPPLE_WIDTH = 58; // px, gaussian envelope of the ring
-const RIPPLE_WAVELENGTH = 92; // px between crest and crest inside the ring
-const RIPPLE_SPACING = 120; // px of cursor travel per emitted ring
-const RIPPLE_MIN_GAP_MS = 110;
-const RIPPLE_MAX = 6;
-const RIPPLE_PUSH = 12;
-const RIPPLE_SCALE = 0.9;
+// Ripples are a gentle hint: few, slow, low-amplitude and short-lived.
+const RIPPLE_SPEED = 300; // px/s ring expansion
+const RIPPLE_LIFE_MS = 800;
+const RIPPLE_ATTACK_MS = 150; // fade-in so a ring never pops on
+const RIPPLE_WIDTH = 46; // px, gaussian envelope of the ring
+const RIPPLE_WAVELENGTH = 60; // px between crest and crest inside the ring
+const RIPPLE_SPACING = 200; // px of cursor travel per emitted ring
+const RIPPLE_MIN_GAP_MS = 220;
+const RIPPLE_MAX = 3;
+const RIPPLE_AMP_MIN = 0.3;
+const RIPPLE_AMP_MAX = 0.6;
+const RIPPLE_PUSH = 3;
+const RIPPLE_SCALE = 0.5;
+const RIPPLE_ALPHA = 0.6;
+const RIPPLE_HEAT = 0.55;
+const RIPPLE_HEAT_MAX = 0.3;
 
 type RGB = [number, number, number];
 
@@ -280,11 +287,13 @@ export function DotField() {
               const off = d - ring;
               if (Math.abs(off) > RIPPLE_WIDTH * 2.2) continue;
               const life = 1 - age / RIPPLE_LIFE_MS;
+              const attack = Math.min(1, age / RIPPLE_ATTACK_MS);
               const env =
                 Math.exp(-(off * off) / (RIPPLE_WIDTH * RIPPLE_WIDTH)) *
                 rp.amp *
                 life *
-                Math.sqrt(life) *
+                life *
+                (attack * attack * (3 - 2 * attack)) *
                 (1 / (1 + ring / 420));
               const wave = Math.cos((off / RIPPLE_WAVELENGTH) * Math.PI * 2);
               if (d > 0.001) {
@@ -292,9 +301,9 @@ export function DotField() {
                 py += (dy / d) * wave * env * RIPPLE_PUSH * pushScale;
               }
               const crest = Math.max(0, wave) * env;
-              r = Math.max(r, REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * Math.min(1, RIPPLE_SCALE * crest * 2));
-              a = Math.max(a, REST_ALPHA + (1 - REST_ALPHA) * Math.min(1, crest * 2));
-              heatP = Math.max(heatP, Math.min(0.62, crest * 1.2));
+              r = Math.max(r, REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * Math.min(1, RIPPLE_SCALE * crest));
+              a = Math.max(a, REST_ALPHA + (1 - REST_ALPHA) * Math.min(1, crest * RIPPLE_ALPHA));
+              heatP = Math.max(heatP, Math.min(RIPPLE_HEAT_MAX, crest * RIPPLE_HEAT));
             }
           }
 
@@ -368,7 +377,7 @@ export function DotField() {
                 x: head.x,
                 y: head.y,
                 born: now,
-                amp: Math.min(1, 0.55 + speed / 1800),
+                amp: Math.min(RIPPLE_AMP_MAX, RIPPLE_AMP_MIN + speed / 6000),
               });
               if (ripples.length > RIPPLE_MAX) ripples.shift();
               travelled = 0;
