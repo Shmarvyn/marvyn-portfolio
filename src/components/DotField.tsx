@@ -53,39 +53,60 @@ const RIPPLE_HEAT_MAX = 0.3;
 
 type RGB = [number, number, number];
 
-// Heat-map stops from far edge (0) to field core (1). The dark palette
-// lifts the indigo/blue stops so the outer ring stays visible on near-black.
-const HEAT_STOPS_LIGHT: [number, string][] = [
-  [0, "#1a1050"],
-  [0.18, "#1f4fd0"],
-  [0.38, "#1fa0e0"],
-  [0.55, "#5cc030"],
-  [0.72, "#f5d020"],
-  [0.86, "#f58a1f"],
-  [1, "#e8301a"],
-];
-const HEAT_STOPS_DARK: [number, string][] = [
-  [0, "#4a3fd0"],
-  [0.18, "#2f6bff"],
-  [0.38, "#1fa0e0"],
-  [0.55, "#5cc030"],
-  [0.72, "#f5d020"],
-  [0.86, "#f58a1f"],
-  [1, "#e8301a"],
+// Gradient stops by field strength: 0 = outer edge, 1 = blob core. Same colors
+// in light and dark. Colors are blended in OKLab so mid-tones stay clean.
+const HEAT_STOPS: [number, string][] = [
+  [0, "#F85D54"],
+  [0.5, "#EFB356"],
+  [1, "#F291C3"],
 ];
 const HEAT_STEPS = 64;
 // Below this field strength dots are still the neutral colour; the heat tint
 // eases in over HEAT_EDGE so the outer ring fades back to the base lattice.
 const HEAT_EDGE = 0.22;
-const HEAT_CURVE = 1.3; // >1 keeps the red core tight
+const HEAT_CURVE = 1.3; // >1 keeps the core tight
 
 const hexToRgb = (hex: string): RGB => {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
+const srgbToLinear = (v: number) => {
+  const c = v / 255;
+  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+};
+const linearToSrgb = (v: number) => {
+  const c = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
+  return Math.round(Math.min(1, Math.max(0, c)) * 255);
+};
+
+function rgbToOklab([r, g, b]: RGB): RGB {
+  const lr = srgbToLinear(r);
+  const lg = srgbToLinear(g);
+  const lb = srgbToLinear(b);
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+function oklabToRgb([L, A, B]: RGB): RGB {
+  const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
+  const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
+  const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
+  return [
+    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ];
+}
+
 function buildHeatLut(stops: [number, string][]): RGB[] {
-  const parsed = stops.map(([at, hex]) => [at, hexToRgb(hex)] as const);
+  const parsed = stops.map(([at, hex]) => [at, rgbToOklab(hexToRgb(hex))] as const);
   const lut: RGB[] = [];
   for (let i = 0; i < HEAT_STEPS; i++) {
     const t = i / (HEAT_STEPS - 1);
@@ -94,17 +115,18 @@ function buildHeatLut(stops: [number, string][]): RGB[] {
     const [a0, c0] = parsed[k - 1];
     const [a1, c1] = parsed[k];
     const f = Math.min(1, Math.max(0, (t - a0) / (a1 - a0)));
-    lut.push([
-      Math.round(c0[0] + (c1[0] - c0[0]) * f),
-      Math.round(c0[1] + (c1[1] - c0[1]) * f),
-      Math.round(c0[2] + (c1[2] - c0[2]) * f),
-    ]);
+    lut.push(
+      oklabToRgb([
+        c0[0] + (c1[0] - c0[0]) * f,
+        c0[1] + (c1[1] - c0[1]) * f,
+        c0[2] + (c1[2] - c0[2]) * f,
+      ]),
+    );
   }
   return lut;
 }
 
-const HEAT_LUT_LIGHT = buildHeatLut(HEAT_STOPS_LIGHT);
-const HEAT_LUT_DARK = buildHeatLut(HEAT_STOPS_DARK);
+const HEAT_LUT = buildHeatLut(HEAT_STOPS);
 
 type Pointer = {
   x: number;
@@ -143,7 +165,6 @@ export function DotField() {
     let dpr = 1;
     let color = "20, 20, 20";
     let base: RGB = [20, 20, 20];
-    let heat = HEAT_LUT_LIGHT;
     let frame = 0;
     let lastTime = 0;
     let visible = true;
@@ -170,8 +191,6 @@ export function DotField() {
         const n = parseInt(hex, 16);
         base = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
         color = base.join(", ");
-        const luminance = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
-        heat = luminance > 128 ? HEAT_LUT_DARK : HEAT_LUT_LIGHT;
       }
     };
 
@@ -311,7 +330,7 @@ export function DotField() {
             const edge = Math.min(1, heatP / HEAT_EDGE);
             const w = edge * edge * (3 - 2 * edge);
             if (w > 0.002) {
-              const rgb = heat[Math.min(HEAT_STEPS - 1, Math.round(heatP * (HEAT_STEPS - 1)))];
+              const rgb = HEAT_LUT[Math.min(HEAT_STEPS - 1, Math.round(heatP * (HEAT_STEPS - 1)))];
               const R = Math.round(base[0] + (rgb[0] - base[0]) * w);
               const G = Math.round(base[1] + (rgb[1] - base[1]) * w);
               const B = Math.round(base[2] + (rgb[2] - base[2]) * w);
