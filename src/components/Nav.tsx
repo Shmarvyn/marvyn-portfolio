@@ -66,6 +66,21 @@ export function Nav() {
       if (event.key === "Escape") {
         setOpen(false);
         toggleRef.current?.focus();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = document.querySelectorAll<HTMLElement>(
+        "#mobile-menu a[href], #mobile-menu button:not([disabled])",
+      );
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
     const desktop = window.matchMedia("(min-width: 768px)");
@@ -94,8 +109,8 @@ export function Nav() {
             {SITE.name}
           </Link>
 
-          <div className="hidden items-center gap-6 lg:gap-10 md:flex">
-            <nav aria-label="Primary" className="flex items-center gap-6 lg:gap-10">
+          <div className="hidden items-center gap-8 md:flex lg:gap-10">
+            <nav aria-label="Primary" className="flex items-center gap-8 lg:gap-10">
               {NAV_LINKS.map((link) => {
                 const active = isActive(pathname, link.href);
                 return (
@@ -103,48 +118,36 @@ export function Nav() {
                     key={link.href}
                     href={link.href}
                     aria-current={active ? "page" : undefined}
-                    className="group flex flex-col gap-[6px] pt-2 t-nav"
+                    className={`t-nav flex flex-col gap-[6px] pt-2 transition-colors duration-150 hover:text-ink ${
+                      active ? "text-ink" : "text-ink-3"
+                    }`}
                   >
                     {link.label}
-                    <span
-                      aria-hidden
-                      className={`h-[2px] w-full transition-colors duration-150 ${
-                        active ? "bg-ink" : "bg-transparent group-hover:bg-ink-3"
-                      }`}
-                    />
+                    <span className="h-[2px]">{active && <span aria-hidden className="nav-tick" />}</span>
                   </Link>
                 );
               })}
             </nav>
             {showCta && (
-              <ButtonLink href={GATED_PREFIX} compact className="animate-[nav-cta-in_160ms_ease-out]">
-                View Selected Work
+              <ButtonLink
+                href={`mailto:${SITE.email}`}
+                compact
+                className="animate-[nav-cta-in_160ms_ease-out]"
+              >
+                Say hello
               </ButtonLink>
             )}
-            <ThemeToggle />
           </div>
 
           <button
             ref={toggleRef}
             type="button"
-            className="-mr-2 grid size-10 cursor-pointer place-items-center md:hidden"
-            aria-label={open ? "Close menu" : "Open menu"}
+            className="t-label -mr-2 cursor-pointer px-2 py-3 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
-            onClick={() => setOpen((v) => !v)}
+            onClick={() => setOpen(true)}
           >
-            <span aria-hidden className="relative block h-[14px] w-6">
-              <span
-                className={`absolute left-0 h-[2px] w-6 bg-ink transition-all duration-200 ${
-                  open ? "top-[6px] rotate-45" : "top-0"
-                }`}
-              />
-              <span
-                className={`absolute left-0 h-[2px] w-6 bg-ink transition-all duration-200 ${
-                  open ? "top-[6px] -rotate-45" : "top-[12px]"
-                }`}
-              />
-            </span>
+            Menu
           </button>
         </div>
       </div>
@@ -155,23 +158,50 @@ export function Nav() {
           role="dialog"
           aria-modal="true"
           aria-label="Menu"
-          className="fixed inset-x-0 bottom-0 top-[var(--nav-h)] flex flex-col overflow-y-auto bg-page px-5 pb-8 pt-6 md:hidden"
+          className="fixed inset-0 z-[60] flex flex-col bg-page md:hidden"
         >
-          <nav aria-label="Mobile">
+          <div className="page-x flex h-[var(--nav-h)] shrink-0 items-center justify-between">
+            <Link href="/" className="t-wordmark" onClick={closeMenu}>
+              {SITE.name}
+            </Link>
+            <button
+              type="button"
+              className="t-label -mr-2 cursor-pointer px-2 py-3"
+              onClick={() => {
+                setOpen(false);
+                toggleRef.current?.focus();
+              }}
+            >
+              Close
+            </button>
+          </div>
+
+          <nav aria-label="Mobile" className="page-x flex flex-1 flex-col justify-center pb-10">
             <ul>
               {NAV_LINKS.map((link, i) => {
                 const active = isActive(pathname, link.href);
                 return (
-                  <li key={link.href} className="border-t border-line last:border-b">
+                  <li
+                    key={link.href}
+                    className="menu-rise border-b border-line first:border-t"
+                    style={{ "--i": i } as React.CSSProperties}
+                  >
                     <Link
                       ref={i === 0 ? firstLinkRef : undefined}
                       href={link.href}
                       aria-current={active ? "page" : undefined}
                       onClick={closeMenu}
-                      className="flex items-center justify-between py-[22px] text-[44px] font-medium leading-[48px] tracking-[-0.035em]"
+                      className={`flex items-baseline gap-4 py-5 text-[40px] font-medium leading-[44px] tracking-[-0.035em] ${
+                        active ? "text-ink" : "text-ink-3"
+                      }`}
                     >
+                      <span
+                        aria-hidden
+                        className={`t-label w-6 shrink-0 ${active ? "text-signal" : "text-ink-3"}`}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
                       {link.label}
-                      <span className="t-label text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                     </Link>
                   </li>
                 );
@@ -179,24 +209,8 @@ export function Nav() {
             </ul>
           </nav>
 
-          <div className="mt-auto flex flex-col gap-5 pt-10">
-            <div className="flex items-center justify-between">
-              <span className="t-label text-ink-3">Appearance</span>
-              <ThemeToggle />
-            </div>
-            <p className="t-small text-ink-2">
-              <a href={`mailto:${SITE.email}`} className="underline-offset-4 hover:underline">
-                {SITE.email}
-              </a>
-              <span aria-hidden> · </span>
-              <a href={SITE.linkedin} className="underline-offset-4 hover:underline">
-                LinkedIn
-              </a>
-              <span aria-hidden> · </span>
-              <a href={SITE.dribbble} className="underline-offset-4 hover:underline">
-                Dribbble
-              </a>
-            </p>
+          <div className="page-x shrink-0 pb-8">
+            <ThemeToggle className="justify-between text-ink-3" />
           </div>
         </div>
       )}

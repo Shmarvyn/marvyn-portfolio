@@ -11,28 +11,24 @@ export function ProjectCard({
 }) {
   return (
     <article className="group relative flex flex-col gap-[18px]">
-      <Placeholder
-        label="Project cover"
-        className={`w-full transition-colors duration-200 group-hover:bg-sunken ${
-          size === "large"
-            ? "aspect-[4/3] md:aspect-[736/480]"
-            : "aspect-[4/3] md:aspect-[519/650]"
-        }`}
-      />
+      <div className="overflow-hidden rounded-[4px]">
+        <Placeholder
+          label="Project cover"
+          className={`w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+            size === "large"
+              ? "aspect-[4/3] md:aspect-[736/480]"
+              : "aspect-[4/3] md:aspect-[519/650]"
+          }`}
+        />
+      </div>
       <p className="t-label text-ink-3">{project.tags}</p>
       <h3 className="t-h3">
         <Link
           href={`/product-design/${project.slug}`}
-          className="after:absolute after:inset-0 after:content-['']"
+          className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-[2px] transition-[background-size] duration-300 ease-out after:absolute after:inset-0 after:content-[''] group-hover:bg-[length:100%_1px] group-focus-within:bg-[length:100%_1px]"
         >
           {project.title}
         </Link>
-        <span
-          aria-hidden
-          className="ml-2 inline-block -translate-x-1 opacity-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100"
-        >
-          →
-        </span>
       </h3>
       <p className="t-body text-ink-2">{project.description}</p>
       <p className="t-small text-ink-3">{project.meta}</p>

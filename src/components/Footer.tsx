@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { NAV_LINKS, SITE } from "@/lib/content";
 import { ButtonLink } from "./Button";
-import { UseSystemTheme } from "./ThemeToggle";
+import { ThemeToggle, UseSystemTheme } from "./ThemeToggle";
 
 const ELSEWHERE = [
   { label: "LinkedIn", href: SITE.linkedin },
@@ -51,7 +51,10 @@ export function Footer() {
 
         <div className="t-small flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-footer-ink-3">
           <p>© 2027 {SITE.name}</p>
-          <UseSystemTheme className="text-footer-ink-3 hover:text-footer-ink" />
+          <div className="flex items-center gap-5">
+            <ThemeToggle className="text-footer-ink-3" />
+            <UseSystemTheme className="text-footer-ink-3 hover:text-footer-ink" />
+          </div>
           <p>{SITE.location}</p>
         </div>
       </div>

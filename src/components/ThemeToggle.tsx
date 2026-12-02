@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { MoonIcon, SunIcon } from "./icons";
 
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange);
@@ -17,31 +16,26 @@ const getSnapshot = () =>
 const getServerSnapshot = () => "light";
 
 /**
- * Active state is painted from html[data-theme] in CSS (see .tt-btn) so it is
- * correct on first paint; React state only drives aria-pressed.
+ * Minimal light/dark switch with a mono label. The knob position is painted
+ * from html[data-theme] in CSS (see .theme-switch) so it is right on first
+ * paint; React state only drives aria-checked.
  */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <div
-      role="group"
-      aria-label="Color theme"
-      className={`inline-flex shrink-0 items-center gap-[2px] rounded-full border border-line p-[3px] ${className}`}
-    >
-      {(["light", "dark"] as const).map((mode) => (
-        <button
-          key={mode}
-          type="button"
-          data-mode={mode}
-          aria-pressed={theme === mode}
-          aria-label={mode === "light" ? "Light theme" : "Dark theme"}
-          onClick={() => window.__setTheme?.(mode)}
-          className="tt-btn grid size-7 cursor-pointer place-items-center rounded-full transition-colors duration-150"
-        >
-          {mode === "light" ? <SunIcon /> : <MoonIcon />}
-        </button>
-      ))}
+    <div className={`flex items-center gap-3 ${className}`}>
+      <span aria-hidden className="t-label">
+        Light / Dark
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={theme === "dark"}
+        aria-label="Dark theme"
+        onClick={() => window.__setTheme?.(theme === "dark" ? "light" : "dark")}
+        className="theme-switch"
+      />
     </div>
   );
 }
