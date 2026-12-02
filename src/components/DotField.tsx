@@ -3,14 +3,19 @@
 import { useEffect, useRef } from "react";
 
 const SPACING = 40;
-const REST_RADIUS = 1; // 2px dots
+// Resting dots are 0px: the lattice is invisible until the field reaches it.
+// Radius and alpha grow continuously from 0 with field strength, so dots never
+// pop at the edge of the blob or a ripple.
+const REST_RADIUS = 0;
 const MAX_RADIUS = 3.75; // ~7.5px when fully lit
-const REST_ALPHA = 0.2;
+const REST_ALPHA = 0;
+const MIN_DRAW_RADIUS = 0.12; // below this a dot is invisible, so skip the draw call
+const EDGE_ALPHA_GAIN = 1.6; // alpha reaches 1 before the dot is fully grown
 const HEAT_MAX_ALPHA = 0.92;
 const MOUSE_INFLUENCE = 240;
 const TOUCH_INFLUENCE = 120;
 const MAX_PUSH = 16;
-const FADE_IN_MS = 200;
+const FADE_IN_MS = 320;
 const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
 const DRIFT_LOOP_MS = 12000;
@@ -176,10 +181,6 @@ export function DotField() {
       const fieldR = radius * (1 + swell);
       const pushScale = radius / MOUSE_INFLUENCE > 0.6 ? 1 : 0.6;
 
-      ctx.fillStyle = `rgba(${color}, ${REST_ALPHA})`;
-      ctx.beginPath();
-      const lit: { x: number; y: number; r: number; a: number; c: string | null }[] = [];
-
       for (let y = y0; y <= height + SPACING; y += SPACING) {
         for (let x = x0; x <= width + SPACING; x += SPACING) {
           let px = x;
@@ -226,7 +227,7 @@ export function DotField() {
                 py += dirY * norm * push;
               }
               r = REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * field;
-              a = REST_ALPHA + (1 - REST_ALPHA) * field;
+              a = Math.min(1, field * EDGE_ALPHA_GAIN);
               heatP = Math.pow(field, HEAT_CURVE);
             }
           }
@@ -283,21 +284,12 @@ export function DotField() {
             }
           }
 
-          if (r === REST_RADIUS && a === REST_ALPHA && px === x && py === y) {
-            ctx.moveTo(px + r, py);
-            ctx.arc(px, py, r, 0, Math.PI * 2);
-          } else {
-            lit.push({ x: px, y: py, r, a, c });
-          }
+          if (r < MIN_DRAW_RADIUS || a < 0.01) continue;
+          ctx.fillStyle = `rgba(${c ?? color}, ${a})`;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
         }
-      }
-      ctx.fill();
-
-      for (const dot of lit) {
-        ctx.fillStyle = `rgba(${dot.c ?? color}, ${dot.a})`;
-        ctx.beginPath();
-        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
-        ctx.fill();
       }
 
       if (blobOn) {
