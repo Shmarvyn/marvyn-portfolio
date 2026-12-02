@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Button, ButtonLink } from "@/components/Button";
+import { ButtonLink } from "@/components/Button";
 import { Label, Placeholder, Stat, Tag } from "@/components/ui";
 import {
   CAPABILITIES,
@@ -48,9 +48,16 @@ export default function AboutPage() {
             </p>
             <div className="flex flex-col gap-3 md:flex-row">
               <ButtonLink href={`mailto:${SITE.email}`}>Get in touch</ButtonLink>
-              <Button variant="secondary" disabled title="Résumé coming soon">
+              <ButtonLink
+                href={SITE.resume}
+                variant="secondary"
+                download="MGA_Resume_2026.pdf"
+                target="_blank"
+                rel="noopener"
+              >
                 Download résumé
-              </Button>
+                <span className="sr-only"> (PDF)</span>
+              </ButtonLink>
             </div>
           </div>
         </div>

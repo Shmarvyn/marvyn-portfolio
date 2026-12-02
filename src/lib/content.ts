@@ -4,6 +4,7 @@ export const SITE = {
   linkedin: "https://www.linkedin.com/in/marvyn-anthony/",
   dribbble: "https://dribbble.com/Shmarvyn",
   location: "Portland, OR",
+  resume: "/MGA_Resume_2026.pdf",
 };
 
 export const NAV_LINKS = [
@@ -204,33 +205,31 @@ export const KEY_FEATURES = [
   },
 ];
 
-export type GalleryCategory = "Logos" | "Branding" | "Print";
 export type GalleryRatio = "landscape" | "square" | "portrait" | "tall";
 
 export type GalleryItem = {
   id: string;
   column: 0 | 1 | 2;
   ratio: GalleryRatio;
-  category: GalleryCategory;
   caption: string;
 };
 
-export const GALLERY_CATEGORIES: GalleryCategory[] = ["Logos", "Branding", "Print"];
-
 const CAPTION = "Project name · Client · Year";
 
+// Column totals are balanced against the staggered column offsets so the
+// masonry grid ends at roughly the same height on desktop.
 export const GALLERY: GalleryItem[] = [
-  { id: "g1", column: 0, ratio: "portrait", category: "Logos", caption: CAPTION },
-  { id: "g2", column: 1, ratio: "tall", category: "Branding", caption: CAPTION },
-  { id: "g3", column: 2, ratio: "landscape", category: "Print", caption: CAPTION },
-  { id: "g4", column: 0, ratio: "landscape", category: "Branding", caption: CAPTION },
-  { id: "g5", column: 1, ratio: "square", category: "Print", caption: CAPTION },
-  { id: "g6", column: 2, ratio: "portrait", category: "Logos", caption: CAPTION },
-  { id: "g7", column: 0, ratio: "square", category: "Print", caption: CAPTION },
-  { id: "g8", column: 1, ratio: "tall", category: "Logos", caption: CAPTION },
-  { id: "g9", column: 2, ratio: "landscape", category: "Branding", caption: CAPTION },
-  { id: "g10", column: 1, ratio: "square", category: "Branding", caption: CAPTION },
-  { id: "g11", column: 2, ratio: "square", category: "Print", caption: CAPTION },
+  { id: "g1", column: 0, ratio: "portrait", caption: CAPTION },
+  { id: "g2", column: 0, ratio: "square", caption: CAPTION },
+  { id: "g3", column: 0, ratio: "landscape", caption: CAPTION },
+  { id: "g4", column: 0, ratio: "square", caption: CAPTION },
+  { id: "g5", column: 1, ratio: "tall", caption: CAPTION },
+  { id: "g6", column: 1, ratio: "square", caption: CAPTION },
+  { id: "g7", column: 1, ratio: "portrait", caption: CAPTION },
+  { id: "g8", column: 2, ratio: "landscape", caption: CAPTION },
+  { id: "g9", column: 2, ratio: "tall", caption: CAPTION },
+  { id: "g10", column: 2, ratio: "square", caption: CAPTION },
+  { id: "g11", column: 2, ratio: "landscape", caption: CAPTION },
 ];
 
 export const EXPERIENCE = [

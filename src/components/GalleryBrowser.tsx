@@ -1,15 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  GALLERY,
-  GALLERY_CATEGORIES,
-  type GalleryCategory,
-  type GalleryItem,
-  type GalleryRatio,
-} from "@/lib/content";
-import { Chip, Placeholder } from "./ui";
+import { GALLERY, type GalleryItem, type GalleryRatio } from "@/lib/content";
+import { Placeholder } from "./ui";
 
 const RATIO: Record<GalleryRatio, string> = {
   landscape: "aspect-[3/2]",
@@ -143,7 +137,7 @@ function Lightbox({
             }}
           />
           <figcaption className="t-small text-ink-2">
-            {item.caption} · {item.category}
+            {item.caption}
           </figcaption>
         </figure>
         <button
@@ -177,19 +171,12 @@ function Lightbox({
   );
 }
 
+const COLUMNS = [0, 1, 2].map((c) => GALLERY.filter((item) => item.column === c));
+const FLAT = COLUMNS.flat();
+
 export function GalleryBrowser() {
-  const [filter, setFilter] = useState<"All" | GalleryCategory>("All");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const openerRef = useRef<HTMLElement | null>(null);
-
-  const columns = useMemo(
-    () =>
-      [0, 1, 2].map((c) =>
-        GALLERY.filter((item) => item.column === c && (filter === "All" || item.category === filter)),
-      ),
-    [filter],
-  );
-  const flat = useMemo(() => columns.flat(), [columns]);
 
   const close = useCallback(() => {
     setOpenIndex(null);
@@ -198,34 +185,15 @@ export function GalleryBrowser() {
 
   return (
     <>
-      <div className="page-x pb-12 md:pb-20">
-        <div className="grid grid-cols-1 md:grid-cols-12 md:gap-x-[var(--gutter)]">
-          <div
-            role="group"
-            aria-label="Filter gallery"
-            className="flex flex-wrap gap-2 md:col-span-9 md:col-start-4"
-          >
-            {(["All", ...GALLERY_CATEGORIES] as const).map((category) => (
-              <Chip key={category} active={filter === category} onClick={() => setFilter(category)}>
-                {category}
-              </Chip>
-            ))}
-          </div>
-        </div>
-      </div>
-
       <section aria-label="Gallery" className="page-x pb-24 md:pb-40">
-        <p className="sr-only" aria-live="polite">
-          Showing {flat.length} {flat.length === 1 ? "image" : "images"}
-        </p>
         <div className="columns-2 gap-x-4 md:grid md:columns-auto md:grid-cols-12 md:items-start md:gap-x-[var(--gutter)]">
-          {columns.map((items, c) => (
+          {COLUMNS.map((items, c) => (
             <ul
               key={c}
               className={`contents md:flex md:min-w-0 md:flex-col md:gap-12 ${COLUMN_STYLE[c]}`}
             >
               {items.map((item) => {
-                const flatIndex = flat.indexOf(item);
+                const flatIndex = FLAT.indexOf(item);
                 return (
                   <li key={item.id} className="mb-8 break-inside-avoid md:mb-0">
                     <button
@@ -235,7 +203,7 @@ export function GalleryBrowser() {
                         setOpenIndex(flatIndex);
                       }}
                       className="group flex w-full cursor-zoom-in flex-col gap-[10px] text-left"
-                      aria-label={`Open image: ${item.caption} (${item.category})`}
+                      aria-label={`Open image ${flatIndex + 1} of ${FLAT.length}: ${item.caption}`}
                     >
                       <Placeholder
                         label="Image"
@@ -256,8 +224,8 @@ export function GalleryBrowser() {
         </div>
       </section>
 
-      {openIndex !== null && flat[openIndex] && (
-        <Lightbox items={flat} index={openIndex} onClose={close} onIndex={setOpenIndex} />
+      {openIndex !== null && FLAT[openIndex] && (
+        <Lightbox items={FLAT} index={openIndex} onClose={close} onIndex={setOpenIndex} />
       )}
     </>
   );

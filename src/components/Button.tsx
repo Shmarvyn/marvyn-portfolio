@@ -28,7 +28,7 @@ export function ButtonLink({
   href,
   ...rest
 }: CommonProps & Omit<ComponentProps<typeof Link>, "className" | "children">) {
-  const isExternal = typeof href === "string" && /^(https?:|mailto:)/.test(href);
+  const isExternal = typeof href === "string" && /^(https?:|mailto:)|\.pdf$/i.test(href);
   const cls = `${base} ${variants[variant]} ${compact ? "!px-5 !py-[10px]" : ""} ${className}`;
   if (isExternal) {
     return (
