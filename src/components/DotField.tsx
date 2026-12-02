@@ -2,18 +2,73 @@
 
 import { useEffect, useRef } from "react";
 
-const SPACING = 64;
-const REST_RADIUS = 1.5; // 3px dots
-const MAX_RADIUS = 6; // ~12px when fully lit
+const SPACING = 40; // was 64; ~62% for a finer lattice
+const REST_RADIUS = 1; // 2px dots (was 3px)
+const MAX_RADIUS = 3.75; // ~7.5px when fully lit (was ~12px)
 const REST_ALPHA = 0.2;
+const HEAT_MAX_ALPHA = 0.92;
 const MOUSE_INFLUENCE = 240;
 const TOUCH_INFLUENCE = 120;
-const MAX_PUSH = 26;
+const MAX_PUSH = 16;
 const FADE_IN_MS = 200;
 const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
 const DRIFT_LOOP_MS = 12000;
 const MAX_DPR = 2;
+
+type RGB = [number, number, number];
+
+// Heat-map stops from far edge (0) to cursor centre (1). The dark palette
+// lifts the indigo/blue stops so the outer ring stays visible on near-black.
+const HEAT_STOPS_LIGHT: [number, string][] = [
+  [0, "#1a1050"],
+  [0.18, "#1f4fd0"],
+  [0.38, "#1fa0e0"],
+  [0.55, "#5cc030"],
+  [0.72, "#f5d020"],
+  [0.86, "#f58a1f"],
+  [1, "#e8301a"],
+];
+const HEAT_STOPS_DARK: [number, string][] = [
+  [0, "#4a3fd0"],
+  [0.18, "#2f6bff"],
+  [0.38, "#1fa0e0"],
+  [0.55, "#5cc030"],
+  [0.72, "#f5d020"],
+  [0.86, "#f58a1f"],
+  [1, "#e8301a"],
+];
+const HEAT_STEPS = 64;
+// Below this proximity dots are still the neutral colour; the heat tint
+// eases in over HEAT_EDGE so the outer ring fades back to the base lattice.
+const HEAT_EDGE = 0.22;
+
+const hexToRgb = (hex: string): RGB => {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+function buildHeatLut(stops: [number, string][]): RGB[] {
+  const parsed = stops.map(([at, hex]) => [at, hexToRgb(hex)] as const);
+  const lut: RGB[] = [];
+  for (let i = 0; i < HEAT_STEPS; i++) {
+    const t = i / (HEAT_STEPS - 1);
+    let k = 1;
+    while (k < parsed.length - 1 && parsed[k][0] < t) k++;
+    const [a0, c0] = parsed[k - 1];
+    const [a1, c1] = parsed[k];
+    const f = Math.min(1, Math.max(0, (t - a0) / (a1 - a0)));
+    lut.push([
+      Math.round(c0[0] + (c1[0] - c0[0]) * f),
+      Math.round(c0[1] + (c1[1] - c0[1]) * f),
+      Math.round(c0[2] + (c1[2] - c0[2]) * f),
+    ]);
+  }
+  return lut;
+}
+
+const HEAT_LUT_LIGHT = buildHeatLut(HEAT_STOPS_LIGHT);
+const HEAT_LUT_DARK = buildHeatLut(HEAT_STOPS_DARK);
 
 type Pointer = {
   x: number;
@@ -48,6 +103,8 @@ export function DotField() {
     let height = 0;
     let dpr = 1;
     let color = "20, 20, 20";
+    let base: RGB = [20, 20, 20];
+    let heat = HEAT_LUT_LIGHT;
     let frame = 0;
     let lastTime = 0;
     let visible = true;
@@ -67,7 +124,10 @@ export function DotField() {
       const hex = raw.replace("#", "");
       if (hex.length === 6) {
         const n = parseInt(hex, 16);
-        color = `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+        base = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        color = base.join(", ");
+        const luminance = 0.2126 * base[0] + 0.7152 * base[1] + 0.0722 * base[2];
+        heat = luminance > 128 ? HEAT_LUT_DARK : HEAT_LUT_LIGHT;
       }
     };
 
@@ -101,7 +161,7 @@ export function DotField() {
 
       ctx.fillStyle = `rgba(${color}, ${REST_ALPHA})`;
       ctx.beginPath();
-      const lit: { x: number; y: number; r: number; a: number }[] = [];
+      const lit: { x: number; y: number; r: number; a: number; c: string | null }[] = [];
 
       for (let y = y0; y <= height + SPACING; y += SPACING) {
         for (let x = x0; x <= width + SPACING; x += SPACING) {
@@ -109,6 +169,7 @@ export function DotField() {
           let py = y;
           let r = REST_RADIUS;
           let a = REST_ALPHA;
+          let c: string | null = null;
 
           if (reactive) {
             const dx = x - smooth.x;
@@ -123,6 +184,18 @@ export function DotField() {
               }
               r = REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * t;
               a = REST_ALPHA + (1 - REST_ALPHA) * t;
+
+              const p = (1 - d / radius) * eased;
+              const edge = Math.min(1, p / HEAT_EDGE);
+              const w = edge * edge * (3 - 2 * edge);
+              if (w > 0.002) {
+                const rgb = heat[Math.min(HEAT_STEPS - 1, Math.round(p * (HEAT_STEPS - 1)))];
+                const R = Math.round(base[0] + (rgb[0] - base[0]) * w);
+                const G = Math.round(base[1] + (rgb[1] - base[1]) * w);
+                const B = Math.round(base[2] + (rgb[2] - base[2]) * w);
+                c = `${R}, ${G}, ${B}`;
+                a = Math.min(a, REST_ALPHA + (HEAT_MAX_ALPHA - REST_ALPHA) * t);
+              }
             }
           }
 
@@ -140,14 +213,14 @@ export function DotField() {
             ctx.moveTo(px + r, py);
             ctx.arc(px, py, r, 0, Math.PI * 2);
           } else {
-            lit.push({ x: px, y: py, r, a });
+            lit.push({ x: px, y: py, r, a, c });
           }
         }
       }
       ctx.fill();
 
       for (const dot of lit) {
-        ctx.fillStyle = `rgba(${color}, ${dot.a})`;
+        ctx.fillStyle = `rgba(${dot.c ?? color}, ${dot.a})`;
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
         ctx.fill();
