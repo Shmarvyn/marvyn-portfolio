@@ -108,7 +108,7 @@ function Lightbox({
           ref={closeRef}
           type="button"
           onClick={onClose}
-          className="t-nav cursor-pointer rounded-[4px] border border-line px-4 py-2 hover:border-ink"
+          className="t-nav cursor-pointer rounded-full border border-line px-4 py-2 hover:border-ink"
         >
           Close
         </button>
@@ -154,14 +154,14 @@ function Lightbox({
         <button
           type="button"
           onClick={() => go(-1)}
-          className="t-nav cursor-pointer rounded-[4px] border border-line px-5 py-3"
+          className="t-nav cursor-pointer rounded-full border border-line px-5 py-3"
         >
           Previous
         </button>
         <button
           type="button"
           onClick={() => go(1)}
-          className="t-nav cursor-pointer rounded-[4px] border border-line px-5 py-3"
+          className="t-nav cursor-pointer rounded-full border border-line px-5 py-3"
         >
           Next
         </button>
@@ -205,15 +205,23 @@ export function GalleryBrowser() {
                       className="group flex w-full cursor-zoom-in flex-col gap-[10px] text-left"
                       aria-label={`Open image ${flatIndex + 1} of ${FLAT.length}: ${item.caption}`}
                     >
-                      <Placeholder
-                        label="Image"
-                        className={`w-full transition-colors duration-200 group-hover:bg-sunken md:aspect-(--ar) ${RATIO[item.ratio]}`}
-                        style={
-                          {
-                            "--ar": COLUMN_WIDTH[c] / TILE_HEIGHT[item.ratio],
-                          } as React.CSSProperties
-                        }
-                      />
+                      <div className="relative w-full">
+                        <Placeholder
+                          label="Image"
+                          className={`w-full transition-colors duration-200 group-hover:bg-sunken md:aspect-(--ar) ${RATIO[item.ratio]}`}
+                          style={
+                            {
+                              "--ar": COLUMN_WIDTH[c] / TILE_HEIGHT[item.ratio],
+                            } as React.CSSProperties
+                          }
+                        />
+                        <span
+                          aria-hidden
+                          className="t-label absolute bottom-5 left-5 rounded-full border border-line bg-page px-3 py-[6px] text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        >
+                          View ↗
+                        </span>
+                      </div>
                       <span className="t-small text-ink-3">{item.caption}</span>
                     </button>
                   </li>
