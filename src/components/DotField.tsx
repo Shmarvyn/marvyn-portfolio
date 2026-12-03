@@ -3,14 +3,19 @@
 import { useEffect, useRef } from "react";
 
 const SPACING = 40;
-const REST_RADIUS = 1; // 2px dots
+// Resting dots are 0px: the lattice is invisible until the field reaches it.
+// Radius and alpha grow continuously from 0 with field strength, so dots never
+// pop at the edge of the blob or a ripple.
+const REST_RADIUS = 0;
 const MAX_RADIUS = 3.75; // ~7.5px when fully lit
-const REST_ALPHA = 0.2;
+const REST_ALPHA = 0;
+const MIN_DRAW_RADIUS = 0.12; // below this a dot is invisible, so skip the draw call
+const EDGE_ALPHA_GAIN = 1.6; // alpha reaches 1 before the dot is fully grown
 const HEAT_MAX_ALPHA = 0.92;
 const MOUSE_INFLUENCE = 240;
 const TOUCH_INFLUENCE = 120;
 const MAX_PUSH = 16;
-const FADE_IN_MS = 200;
+const FADE_IN_MS = 320;
 const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
 const DRIFT_LOOP_MS = 12000;
@@ -49,84 +54,19 @@ const RIPPLE_PUSH = 3;
 const RIPPLE_SCALE = 0.5;
 const RIPPLE_ALPHA = 0.6;
 const RIPPLE_HEAT = 0.55;
-const RIPPLE_HEAT_MAX = 0.3;
+const RIPPLE_HEAT_MAX = 0.22;
 
 type RGB = [number, number, number];
 
-// Gradient stops by field strength: 0 = outer edge, 1 = blob core. Same colors
-// in light and dark. Colors are blended in OKLab so mid-tones stay clean.
-const HEAT_STOPS: [number, string][] = [
-  [0, "#F85D54"],
-  [0.5, "#EFB356"],
-  [1, "#F291C3"],
-];
-const HEAT_STEPS = 64;
-// Below this field strength dots are still the neutral colour; the heat tint
-// eases in over HEAT_EDGE so the outer ring fades back to the base lattice.
-const HEAT_EDGE = 0.22;
-const HEAT_CURVE = 1.3; // >1 keeps the core tight
-
-const hexToRgb = (hex: string): RGB => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-};
-
-const srgbToLinear = (v: number) => {
-  const c = v / 255;
-  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-};
-const linearToSrgb = (v: number) => {
-  const c = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-  return Math.round(Math.min(1, Math.max(0, c)) * 255);
-};
-
-function rgbToOklab([r, g, b]: RGB): RGB {
-  const lr = srgbToLinear(r);
-  const lg = srgbToLinear(g);
-  const lb = srgbToLinear(b);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
-
-function oklabToRgb([L, A, B]: RGB): RGB {
-  const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
-  const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
-  const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
-  return [
-    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-  ];
-}
-
-function buildHeatLut(stops: [number, string][]): RGB[] {
-  const parsed = stops.map(([at, hex]) => [at, rgbToOklab(hexToRgb(hex))] as const);
-  const lut: RGB[] = [];
-  for (let i = 0; i < HEAT_STEPS; i++) {
-    const t = i / (HEAT_STEPS - 1);
-    let k = 1;
-    while (k < parsed.length - 1 && parsed[k][0] < t) k++;
-    const [a0, c0] = parsed[k - 1];
-    const [a1, c1] = parsed[k];
-    const f = Math.min(1, Math.max(0, (t - a0) / (a1 - a0)));
-    lut.push(
-      oklabToRgb([
-        c0[0] + (c1[0] - c0[0]) * f,
-        c0[1] + (c1[1] - c0[1]) * f,
-        c0[2] + (c1[2] - c0[2]) * f,
-      ]),
-    );
-  }
-  return lut;
-}
-
-const HEAT_LUT = buildHeatLut(HEAT_STOPS);
+// Quiet Ledger: one signal-red accent. Dots near the cursor swell and shift
+// from neutral ink to signal, fading back to ink at the edge of the field.
+const SIGNAL: RGB = [248, 93, 84]; // #F85D54
+const HEAT_FROM = 0.04; // field strength where the tint starts
+const HEAT_TO = 0.7; // field strength where dots are fully signal
+const HEAT_CURVE = 1.3; // >1 keeps the red core tight
+const RING_RADIUS = 0.82; // thin ring radius as a share of the field radius
+const RING_ALPHA = 0.32;
+const RING_DASH = [3, 5];
 
 type Pointer = {
   x: number;
@@ -241,10 +181,6 @@ export function DotField() {
       const fieldR = radius * (1 + swell);
       const pushScale = radius / MOUSE_INFLUENCE > 0.6 ? 1 : 0.6;
 
-      ctx.fillStyle = `rgba(${color}, ${REST_ALPHA})`;
-      ctx.beginPath();
-      const lit: { x: number; y: number; r: number; a: number; c: string | null }[] = [];
-
       for (let y = y0; y <= height + SPACING; y += SPACING) {
         for (let x = x0; x <= width + SPACING; x += SPACING) {
           let px = x;
@@ -291,7 +227,7 @@ export function DotField() {
                 py += dirY * norm * push;
               }
               r = REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * field;
-              a = REST_ALPHA + (1 - REST_ALPHA) * field;
+              a = Math.min(1, field * EDGE_ALPHA_GAIN);
               heatP = Math.pow(field, HEAT_CURVE);
             }
           }
@@ -327,13 +263,12 @@ export function DotField() {
           }
 
           if (heatP > 0) {
-            const edge = Math.min(1, heatP / HEAT_EDGE);
+            const edge = Math.min(1, Math.max(0, (heatP - HEAT_FROM) / (HEAT_TO - HEAT_FROM)));
             const w = edge * edge * (3 - 2 * edge);
             if (w > 0.002) {
-              const rgb = HEAT_LUT[Math.min(HEAT_STEPS - 1, Math.round(heatP * (HEAT_STEPS - 1)))];
-              const R = Math.round(base[0] + (rgb[0] - base[0]) * w);
-              const G = Math.round(base[1] + (rgb[1] - base[1]) * w);
-              const B = Math.round(base[2] + (rgb[2] - base[2]) * w);
+              const R = Math.round(base[0] + (SIGNAL[0] - base[0]) * w);
+              const G = Math.round(base[1] + (SIGNAL[1] - base[1]) * w);
+              const B = Math.round(base[2] + (SIGNAL[2] - base[2]) * w);
               c = `${R}, ${G}, ${B}`;
               a = Math.min(a, REST_ALPHA + (HEAT_MAX_ALPHA - REST_ALPHA) * Math.min(1, heatP * 1.4 + 0.15));
             }
@@ -349,20 +284,28 @@ export function DotField() {
             }
           }
 
-          if (r === REST_RADIUS && a === REST_ALPHA && px === x && py === y) {
-            ctx.moveTo(px + r, py);
-            ctx.arc(px, py, r, 0, Math.PI * 2);
-          } else {
-            lit.push({ x: px, y: py, r, a, c });
-          }
+          if (r < MIN_DRAW_RADIUS || a < 0.01) continue;
+          ctx.fillStyle = `rgba(${c ?? color}, ${a})`;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
         }
       }
-      ctx.fill();
 
-      for (const dot of lit) {
-        ctx.fillStyle = `rgba(${dot.c ?? color}, ${dot.a})`;
+      if (blobOn) {
+        const head = lobes[0];
+        const fade = eased * (1 - Math.min(1, swell / SWELL_MAX) * 0.35);
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.setLineDash(RING_DASH);
+        ctx.strokeStyle = `rgba(${SIGNAL.join(", ")}, ${RING_ALPHA * fade})`;
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, fieldR * LOBES[0].r * RING_RADIUS, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = `rgba(${SIGNAL.join(", ")}, ${0.9 * eased})`;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     };

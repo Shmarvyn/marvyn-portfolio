@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Footer } from "@/components/Footer";
+import { Loader } from "@/components/Loader";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f5f1" },
     { media: "(prefers-color-scheme: dark)", color: "#0f0f0f" },
   ],
 };
@@ -26,6 +27,10 @@ export const viewport: Viewport = {
 // Runs before first paint: stored choice wins, otherwise follow the system
 // setting (and keep following it live until the visitor picks a theme).
 const themeScript = `(function(){var d=document.documentElement,k='theme',mq=window.matchMedia('(prefers-color-scheme: dark)');function stored(){try{var v=localStorage.getItem(k);return v==='light'||v==='dark'?v:null}catch(e){return null}}function apply(){var t=stored()||(mq.matches?'dark':'light');d.setAttribute('data-theme',t);d.style.colorScheme=t}apply();if(mq.addEventListener)mq.addEventListener('change',function(){if(!stored())apply()});window.__setTheme=function(t){try{if(t){localStorage.setItem(k,t)}else{localStorage.removeItem(k)}}catch(e){}apply()}})();`;
+
+// Flags the first view of a session for the loader before first paint. Skipped
+// for reduced motion; sessionStorage is the "once per session" memory.
+const introScript = `(function(){try{var d=document.documentElement;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('ql-intro'))return;sessionStorage.setItem('ql-intro','1');d.setAttribute('data-intro','on')}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -36,8 +41,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body>
+        <Loader />
         <a
           href="#main"
           className="t-nav fixed left-4 top-4 z-[100] -translate-y-24 rounded-[4px] bg-ink px-4 py-3 text-page focus:translate-y-0"

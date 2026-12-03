@@ -1,29 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Semantic tokens, mirroring "WF Tokens" (Light / Dark) in the Figma file.
- *   bg/page -> --page            text/primary   -> --ink
- *   bg/subtle -> --subtle        text/secondary -> --ink-2
- *   bg/muted -> --sunken         text/muted     -> --ink-3
- *   surface/placeholder          border/default -> --line
- *   footer/*  (footer stays dark in both themes)
+ * Quiet Ledger (Direction 1) tokens, from the Figma Mood Boards page.
+ * One accent only: signal red marks a tick, the active link, the cursor
+ * ring and the loading counter. --ink-2 is the only derived step (a
+ * mid-point between ink and muted) so body copy keeps a hierarchy.
+ *   Light: paper #F6F5F1, ivory #EDEBE5, rule #D6D3CB, muted #6B6B6B, ink #141414
+ *   Dark:  black #0F0F0F, panel #171717, rule #2F2F2D, muted #8A8A8A, text #F2F1ED
  */
 :root {
-  --page: #ffffff;
-  --subtle: #f5f5f5;
-  --sunken: #ebebeb;
-  --placeholder: #dddddd;
-  --line: #c6c6c6;
+  --page: #f6f5f1;
+  --subtle: #edebe5;
+  --sunken: #e3e0d9;
+  --placeholder: #edebe5;
+  --line: #d6d3cb;
   --ink: #141414;
-  --ink-2: #4d4d4d;
-  /* Figma uses #8c8c8c (3.4:1 on white). Darkened to hold WCAG AA for small labels. */
+  --ink-2: #3f3f3c;
   --ink-3: #6b6b6b;
-  --danger: #c62828;
+  --signal: #f85d54;
   --footer-bg: #141414;
-  --footer-ink: #ffffff;
-  --footer-ink-2: #c6c6c6;
-  --footer-ink-3: #8c8c8c;
-  --footer-line: #4d4d4d;
+  --footer-ink: #f6f5f1;
+  --footer-ink-2: #c9c8c3;
+  --footer-ink-3: #8a8a8a;
+  --footer-line: #2f2f2d;
   --nav-h: 64px;
   --margin: 20px;
   --gutter: 16px;
@@ -33,38 +32,37 @@
 :root[data-theme="dark"] {
   --page: #0f0f0f;
   --subtle: #171717;
-  --sunken: #1f1f1f;
-  --placeholder: #2a2a2a;
-  --line: #3a3a3a;
-  --ink: #f2f2f2;
-  --ink-2: #bdbdbd;
+  --sunken: #1e1e1d;
+  --placeholder: #171717;
+  --line: #2f2f2d;
+  --ink: #f2f1ed;
+  --ink-2: #c9c8c3;
   --ink-3: #8a8a8a;
-  --danger: #ff7a70;
-  --footer-bg: #1c1c1c;
-  --footer-ink: #f2f2f2;
-  --footer-ink-2: #bdbdbd;
+  --footer-bg: #171717;
+  --footer-ink: #f2f1ed;
+  --footer-ink-2: #c9c8c3;
   --footer-ink-3: #8a8a8a;
-  --footer-line: #3a3a3a;
+  --footer-line: #2f2f2d;
   color-scheme: dark;
 }
 
-/* Before the theme script runs (or with JS off) follow the system setting. */
+/* Before the theme script runs (or with JS off) follow the system setting;
+   with no system preference this stays on the light tokens above. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     --page: #0f0f0f;
     --subtle: #171717;
-    --sunken: #1f1f1f;
-    --placeholder: #2a2a2a;
-    --line: #3a3a3a;
-    --ink: #f2f2f2;
-    --ink-2: #bdbdbd;
+    --sunken: #1e1e1d;
+    --placeholder: #171717;
+    --line: #2f2f2d;
+    --ink: #f2f1ed;
+    --ink-2: #c9c8c3;
     --ink-3: #8a8a8a;
-    --danger: #ff7a70;
-    --footer-bg: #1c1c1c;
-    --footer-ink: #f2f2f2;
-    --footer-ink-2: #bdbdbd;
+    --footer-bg: #171717;
+    --footer-ink: #f2f1ed;
+    --footer-ink-2: #c9c8c3;
     --footer-ink-3: #8a8a8a;
-    --footer-line: #3a3a3a;
+    --footer-line: #2f2f2d;
     color-scheme: dark;
   }
 }
@@ -87,7 +85,7 @@
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
-  --color-danger: var(--danger);
+  --color-signal: var(--signal);
   --color-footer: var(--footer-bg);
   --color-footer-ink: var(--footer-ink);
   --color-footer-ink-2: var(--footer-ink-2);
@@ -192,10 +190,10 @@
   }
   .t-label {
     font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: 12px;
+    font-weight: 400;
+    font-size: 11px;
     line-height: 16px;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
   .t-nav {
@@ -205,10 +203,10 @@
     letter-spacing: -0.002em;
   }
   .t-wordmark {
-    font-weight: 600;
-    font-size: 20px;
-    line-height: 28px;
-    letter-spacing: -0.015em;
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
   }
 
   @media (min-width: 768px) {
@@ -260,31 +258,99 @@
     margin-inline: auto;
   }
 
-  .tt-btn {
-    color: var(--ink-2);
-    background: transparent;
+  /* Theme switch: knob position is painted from html[data-theme] so it is
+     correct on first paint; React only drives aria-checked. */
+  .theme-switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 150ms ease-out;
   }
-  .tt-btn[data-mode="light"] {
-    background: var(--ink);
-    color: var(--page);
+  .theme-switch:hover {
+    border-color: currentColor;
   }
-  :root[data-theme="dark"] .tt-btn[data-mode="light"] {
-    background: transparent;
-    color: var(--ink-2);
+  .theme-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 999px;
+    background: currentColor;
+    transition: transform 160ms ease-out;
   }
-  :root[data-theme="dark"] .tt-btn[data-mode="dark"] {
-    background: var(--ink);
-    color: var(--page);
+  :root[data-theme="dark"] .theme-switch::after {
+    transform: translateX(18px);
   }
   @media (prefers-color-scheme: dark) {
-    :root:not([data-theme]) .tt-btn[data-mode="light"] {
-      background: transparent;
-      color: var(--ink-2);
+    :root:not([data-theme]) .theme-switch::after {
+      transform: translateX(18px);
     }
-    :root:not([data-theme]) .tt-btn[data-mode="dark"] {
-      background: var(--ink);
-      color: var(--page);
-    }
+  }
+
+  /* Mobile menu rows rise 8px with a 40ms stagger, 0.35s ease-out. */
+  .menu-rise {
+    animation: menu-rise 350ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 40ms);
+  }
+
+  /* Active link tick: a short signal-red bar under the label. */
+  .nav-tick {
+    display: block;
+    height: 2px;
+    width: 16px;
+    background: var(--signal);
+    transform-origin: left;
+    animation: tick-in 180ms ease-out both;
+  }
+
+}
+
+/* Loader ("quiet ruler"). Unlayered so it beats utilities; hidden unless the head script flags this session. */
+#intro {
+  display: none;
+}
+html[data-intro="on"] #intro {
+  display: flex;
+}
+html[data-intro="on"] {
+  overflow: hidden;
+}
+.intro-lattice {
+  background-image: radial-gradient(circle, var(--ink) 1.1px, transparent 1.6px);
+  background-size: 28px 28px;
+  background-position: 14px 14px;
+  opacity: 0;
+  animation: lattice-in 300ms ease-out 40ms forwards;
+}
+
+@keyframes menu-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tick-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes lattice-in {
+  to {
+    opacity: 0.2;
   }
 }
 

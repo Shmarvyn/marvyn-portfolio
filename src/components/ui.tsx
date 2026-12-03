@@ -32,12 +32,25 @@ export function Chip({
       onClick={onClick}
       className={`t-small cursor-pointer rounded-full border px-3 py-[6px] transition-colors duration-150 ${
         active
-          ? "border-line bg-placeholder text-ink"
+          ? "border-ink bg-ink text-page"
           : "border-line text-ink-2 hover:border-ink hover:text-ink"
       }`}
     >
       {children}
     </button>
+  );
+}
+
+/** 14px corner crop marks, the Quiet Ledger image treatment. */
+function CropMarks() {
+  const mark = "pointer-events-none absolute size-[14px] border-ink-3/60";
+  return (
+    <>
+      <span aria-hidden className={`${mark} left-3 top-3 border-l border-t`} />
+      <span aria-hidden className={`${mark} right-3 top-3 border-r border-t`} />
+      <span aria-hidden className={`${mark} bottom-3 left-3 border-b border-l`} />
+      <span aria-hidden className={`${mark} bottom-3 right-3 border-b border-r`} />
+    </>
   );
 }
 
@@ -55,8 +68,9 @@ export function Placeholder({
       style={style}
       role="img"
       aria-label={`Image placeholder: ${label}`}
-      className={`t-label flex items-center justify-center border border-line bg-placeholder px-3 text-center text-ink-2 ${className}`}
+      className={`t-label relative flex items-center justify-center rounded-[4px] border border-line bg-placeholder px-3 text-center text-ink-3 ${className}`}
     >
+      <CropMarks />
       {label}
     </div>
   );
