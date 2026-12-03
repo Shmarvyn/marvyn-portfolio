@@ -1,5 +1,5 @@
 import { ButtonLink } from "./Button";
-import { DotField } from "./DotField";
+import { HeroLayers } from "./HeroLayers";
 import { SITE } from "@/lib/content";
 import { GATED_PREFIX } from "@/lib/routes";
 
@@ -11,7 +11,7 @@ export function Hero() {
       className="relative flex min-h-svh w-full flex-col overflow-hidden bg-page"
       style={{ touchAction: "pan-y" }}
     >
-      <DotField />
+      <HeroLayers />
 
       <div className="relative z-10 flex flex-1 flex-col justify-between gap-12 pb-8 pt-[calc(var(--nav-h)+24px)] md:pb-16 md:pt-[calc(var(--nav-h)+40px)]">
         <div className="grid-12">
