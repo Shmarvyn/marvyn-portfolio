@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NAV_LINKS, SITE } from "@/lib/content";
 import { GATED_PREFIX, GATE_PATH } from "@/lib/routes";
 import { ButtonLink } from "./Button";
-import { ThemeToggle } from "./ThemeToggle";
+import { ThemeIconToggle } from "./ThemeToggle";
 
 function isActive(pathname: string, href: string) {
   if (href === GATED_PREFIX) {
@@ -109,46 +109,50 @@ export function Nav() {
             {SITE.name}
           </Link>
 
-          <div className="hidden items-center gap-8 md:flex lg:gap-10">
-            <nav aria-label="Primary" className="flex items-center gap-8 lg:gap-10">
-              {NAV_LINKS.map((link) => {
-                const active = isActive(pathname, link.href);
-                return (
-                  <Link
-                    key={link.href}
-                    href={link.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`t-nav flex flex-col gap-[6px] pt-2 transition-colors duration-150 hover:text-ink ${
-                      active ? "text-ink" : "text-ink-3"
-                    }`}
-                  >
-                    {link.label}
-                    <span className="h-[2px]">{active && <span aria-hidden className="nav-tick" />}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-            {showCta && (
-              <ButtonLink
-                href={`mailto:${SITE.email}`}
-                compact
-                className="animate-[nav-cta-in_160ms_ease-out]"
-              >
-                Say hello
-              </ButtonLink>
-            )}
-          </div>
+          <div className="flex items-center gap-1 md:gap-3">
+            <div className="hidden items-center gap-8 md:flex lg:gap-10">
+              <nav aria-label="Primary" className="flex items-center gap-8 lg:gap-10">
+                {NAV_LINKS.map((link) => {
+                  const active = isActive(pathname, link.href);
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={active ? "page" : undefined}
+                      className={`t-nav flex flex-col gap-[6px] pt-2 transition-colors duration-150 hover:text-ink ${
+                        active ? "text-ink" : "text-ink-3"
+                      }`}
+                    >
+                      {link.label}
+                      <span className="h-[2px]">{active && <span aria-hidden className="nav-tick" />}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+              {showCta && (
+                <ButtonLink
+                  href={`mailto:${SITE.email}`}
+                  compact
+                  className="animate-[nav-cta-in_160ms_ease-out]"
+                >
+                  Say hello
+                </ButtonLink>
+              )}
+            </div>
 
-          <button
-            ref={toggleRef}
-            type="button"
-            className="t-label -mr-2 cursor-pointer px-2 py-3 md:hidden"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            onClick={() => setOpen(true)}
-          >
-            Menu
-          </button>
+            <ThemeIconToggle className="md:-mr-2" />
+
+            <button
+              ref={toggleRef}
+              type="button"
+              className="t-label -mr-2 inline-flex h-11 cursor-pointer items-center px-2 md:hidden"
+              aria-expanded={open}
+              aria-controls="mobile-menu"
+              onClick={() => setOpen(true)}
+            >
+              Menu
+            </button>
+          </div>
         </div>
       </div>
 
@@ -164,16 +168,19 @@ export function Nav() {
             <Link href="/" className="t-wordmark" onClick={closeMenu}>
               {SITE.name}
             </Link>
-            <button
-              type="button"
-              className="t-label -mr-2 cursor-pointer px-2 py-3"
-              onClick={() => {
-                setOpen(false);
-                toggleRef.current?.focus();
-              }}
-            >
-              Close
-            </button>
+            <div className="flex items-center gap-1">
+              <ThemeIconToggle />
+              <button
+                type="button"
+                className="t-label -mr-2 inline-flex h-11 cursor-pointer items-center px-2"
+                onClick={() => {
+                  setOpen(false);
+                  toggleRef.current?.focus();
+                }}
+              >
+                Close
+              </button>
+            </div>
           </div>
 
           <nav aria-label="Mobile" className="page-x flex flex-1 flex-col justify-center pb-10">
@@ -208,10 +215,6 @@ export function Nav() {
               })}
             </ul>
           </nav>
-
-          <div className="page-x shrink-0 pb-8">
-            <ThemeToggle className="justify-between text-ink-3" />
-          </div>
         </div>
       )}
     </header>
