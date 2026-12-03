@@ -51,7 +51,7 @@ function Ticks({ className }: { className?: string }) {
 }
 
 /**
- * "Quiet ruler" intro: faint dot lattice, a mono counter on a tick ruler, a
+ * "Quiet ruler" intro: a mono counter on a tick ruler, a
  * greeting pill and a Skip control. It only runs when the head script in the
  * root layout flagged this session (html[data-intro="on"]), so the first
  * paint is already correct (theme and overlay) and the page is untouched for
@@ -166,8 +166,6 @@ export function Loader() {
       }`}
       style={{ transitionDuration: `${FADE_MS}ms` }}
     >
-      <div aria-hidden className="intro-lattice absolute inset-0" />
-
       <div className="page-x relative flex h-[var(--nav-h)] shrink-0 items-center justify-between">
         <span className="t-wordmark">{SITE.name}</span>
         <button
