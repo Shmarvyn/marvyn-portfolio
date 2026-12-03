@@ -16,27 +16,35 @@ const getSnapshot = () =>
 const getServerSnapshot = () => "light";
 
 /**
- * Minimal light/dark switch with a mono label. The knob position is painted
- * from html[data-theme] in CSS (see .theme-switch) so it is right on first
- * paint; React state only drives aria-checked.
+ * Icon-only light/dark toggle for the nav bars. The glyph is one half-filled
+ * circle that turns over in dark mode (CSS, from html[data-theme]), so it is
+ * right on first paint; React only drives aria-pressed. The label is fixed
+ * ("Dark mode") and aria-pressed carries the state.
  */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+export function ThemeIconToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
-      <span aria-hidden className="t-label">
-        Light / Dark
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={theme === "dark"}
-        aria-label="Dark theme"
-        onClick={() => window.__setTheme?.(theme === "dark" ? "light" : "dark")}
-        className="theme-switch"
-      />
-    </div>
+    <button
+      type="button"
+      aria-label="Dark mode"
+      aria-pressed={theme === "dark"}
+      onClick={() => window.__setTheme?.(theme === "dark" ? "light" : "dark")}
+      className={`inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors duration-150 hover:text-ink md:size-9 ${className}`}
+    >
+      <svg
+        aria-hidden
+        focusable={false}
+        viewBox="0 0 18 18"
+        className="theme-icon size-[18px]"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.25}
+      >
+        <circle cx={9} cy={9} r={6.5} />
+        <path d="M9 2.5a6.5 6.5 0 0 1 0 13z" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
   );
 }
 
