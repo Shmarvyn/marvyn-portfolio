@@ -47,15 +47,3 @@ export function ThemeIconToggle({ className = "" }: { className?: string }) {
     </button>
   );
 }
-
-export function UseSystemTheme({ className = "" }: { className?: string }) {
-  return (
-    <button
-      type="button"
-      onClick={() => window.__setTheme?.(null)}
-      className={`cursor-pointer underline-offset-4 hover:underline ${className}`}
-    >
-      Use system setting
-    </button>
-  );
-}

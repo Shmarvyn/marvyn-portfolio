@@ -14,7 +14,6 @@ export default function GraphicDesignPage() {
     <>
       <IndexHeader
         tight
-        label={`Graphic design · ${String(GALLERY_PROJECTS.length).padStart(2, "0")}`}
         title="Branding and visual work."
         sub="Logos, branding systems, and print-ready assets for local businesses and freelance clients."
       />
