@@ -18,8 +18,9 @@ export function GalleryCover({
           alt={cover.alt}
           width={cover.width}
           height={cover.height}
-          priority={priority}
-          sizes="(min-width: 768px) 46vw, 100vw"
+          quality={90}
+          preload={priority}
+          sizes="(min-width: 1440px) 620px, (min-width: 768px) calc(50vw - 100px), calc(100vw - 40px)"
           className="aspect-[16/9] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
         />
       </div>
