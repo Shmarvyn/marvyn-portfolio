@@ -215,18 +215,20 @@ export type GalleryImage = {
 
 export type GalleryProject = {
   slug: string;
+  cover: Omit<GalleryImage, "client">;
   title: string;
   description?: string;
   year: string;
   images: GalleryImage[];
 };
 
-// Imported from https://marvynanthony.myportfolio.com/. Titles, descriptions, and
-// years are the project headings and listing years on that site; clients are the
+// Imported from https://marvynanthony.myportfolio.com/ (project order, covers,
+// titles, descriptors, and years as listed on /work). Image clients are the
 // "Client:" credits printed inside the artwork itself.
 export const GALLERY_PROJECTS: GalleryProject[] = [
   {
     slug: "ebb-ember",
+    cover: { src: "/graphic-design/ebb-ember-cover.webp", width: 1600, height: 902, alt: "Ebb & Ember Floating Sauna logo on the side of a floating sauna." },
     title: "Ebb & Ember",
     year: "2025",
     images: [
@@ -240,6 +242,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "kyth",
+    cover: { src: "/graphic-design/kyth-cover.webp", width: 1600, height: 902, alt: "KYTH logo mark on blade signs mounted to a building facade." },
     title: "KYTH",
     description: "Brand Identity & Style Guide",
     year: "2025",
@@ -251,6 +254,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "gungnir-specialty-coffee",
+    cover: { src: "/graphic-design/gungnir-specialty-coffee-cover.webp", width: 1600, height: 902, alt: "Gungnir Specialty Coffee bags laid out diagonally on a white surface." },
     title: "Gungnir Specialty Coffee",
     description: "Brand Design and Style Guide",
     year: "2019",
@@ -263,6 +267,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "monolith-climbing",
+    cover: { src: "/graphic-design/monolith-climbing-cover.webp", width: 1080, height: 607, alt: "Person seen from behind wearing a navy Monolith Climbing T-shirt beside a river with a city skyline." },
     title: "Monolith Climbing",
     description: "Brand and Apparel Design",
     year: "2018",
@@ -280,6 +285,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "picassos-portland-picante",
+    cover: { src: "/graphic-design/picassos-portland-picante-cover.webp", width: 1200, height: 676, alt: "Jar of Picasso's salsa with the circular logo, photographed on a dark background." },
     title: "Picasso's Portland Picante",
     description: "Brand Design and Marketing Strategy",
     year: "2018",
@@ -291,6 +297,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "analogue",
+    cover: { src: "/graphic-design/analogue-cover.webp", width: 1600, height: 902, alt: "Analogue magazine cover mockup, a standing issue with a pattern of cassette tapes." },
     title: "Analogue",
     description: "Audiophile Magazine",
     year: "2019",
@@ -302,6 +309,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "logo-design",
+    cover: { src: "/graphic-design/logo-design-cover.webp", width: 757, height: 427, alt: "Shinchi logo, a pink Korean wordmark with an illustrated woman, on pale green." },
     title: "Logo Design",
     description: "A Series of Commissioned Brand Marks",
     year: "2022",
@@ -317,6 +325,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "posters",
+    cover: { src: "/graphic-design/posters-cover.webp", width: 1600, height: 900, alt: "Framed Circa Survive Descensus poster leaning against a white wall." },
     title: "Posters",
     description: "A Series of Swiss-styled Illustrations",
     year: "2020",
@@ -331,26 +340,18 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
 ];
 
-export type GalleryItem = GalleryImage & {
-  id: string;
-  title: string;
-  description?: string;
-  year: string;
-  caption: string;
-};
+export function getGalleryProject(slug: string) {
+  return GALLERY_PROJECTS.find((p) => p.slug === slug);
+}
 
-export const GALLERY: GalleryItem[] = GALLERY_PROJECTS.flatMap((project) =>
-  project.images.map((image, index) => ({
-    ...image,
-    id: `${project.slug}-${index + 1}`,
-    title: project.title,
-    description: project.description,
-    year: project.year,
-    caption: [project.title, image.client ?? project.description, project.year]
-      .filter(Boolean)
-      .join(" · "),
-  })),
-);
+export function getAdjacentGalleryProjects(slug: string) {
+  const i = GALLERY_PROJECTS.findIndex((p) => p.slug === slug);
+  const n = GALLERY_PROJECTS.length;
+  return {
+    previous: GALLERY_PROJECTS[(i - 1 + n) % n],
+    next: GALLERY_PROJECTS[(i + 1) % n],
+  };
+}
 
 export const EXPERIENCE = [
   {
