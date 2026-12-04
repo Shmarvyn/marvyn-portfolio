@@ -1,5 +1,5 @@
 import { Hero } from "@/components/Hero";
-import { Label, Stat } from "@/components/ui";
+import { Stat } from "@/components/ui";
 import { STATS } from "@/lib/content";
 
 export default function HomePage() {
@@ -14,7 +14,7 @@ export default function HomePage() {
         <div className="page-x flex flex-col gap-4 md:gap-6">
           <hr className="border-0 border-t border-ink" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-x-[var(--gutter)]">
-            <Label className="md:col-span-3">01 — How I help</Label>
+            <h2 className="t-h2 md:col-span-3">01 — How I help</h2>
             <p className="t-h1 md:col-span-9">
               I design products and systems that are intuitive and easy to use, driving
               usability that aligns with business goals.
@@ -25,7 +25,7 @@ export default function HomePage() {
         <div className="page-x flex flex-col gap-4 md:gap-6">
           <hr className="border-0 border-t border-line" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-x-[var(--gutter)]">
-            <Label className="md:col-span-3">02 — How I do it</Label>
+            <h2 className="t-h2 md:col-span-3">02 — How I do it</h2>
             <p className="t-body text-ink-2 md:t-lead md:col-span-5">
               I help by mapping user pain points, tightening up user flows, and building clear,
               scalable designs that reduce cognitive load and speed up decision-making.

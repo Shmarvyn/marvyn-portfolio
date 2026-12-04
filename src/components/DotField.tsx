@@ -23,6 +23,7 @@ const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
 const DRIFT_LOOP_MS = 12000;
 const MAX_DPR = 2;
+const THEME_MS = 260; // matches the CSS theme transition
 
 // The blob is a chain of metaball-like lobes. The head springs to the cursor;
 // each following lobe springs to the one before it, so the silhouette trails,
@@ -131,16 +132,42 @@ export function DotField() {
     let lastEmit = 0;
     let lastHead = { x: 0, y: 0 };
 
-    const readColor = () => {
+    // Custom properties switch instantly, so the stems ease their own ink
+    // colour over the same window as the CSS theme transition.
+    let themeFrom: RGB = base;
+    let themeTo: RGB = base;
+    let themeStart = 0;
+
+    const readColor = (animate = false) => {
       const raw = getComputedStyle(document.documentElement)
         .getPropertyValue("--ink")
         .trim();
       const hex = raw.replace("#", "");
-      if (hex.length === 6) {
-        const n = parseInt(hex, 16);
-        base = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      if (hex.length !== 6) return;
+      const n = parseInt(hex, 16);
+      const next: RGB = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      if (animate && !reduced) {
+        themeFrom = base;
+        themeTo = next;
+        themeStart = performance.now();
+      } else {
+        themeStart = 0;
+        base = next;
         color = base.join(", ");
       }
+    };
+
+    const stepThemeColor = (now: number) => {
+      if (!themeStart) return;
+      const p = Math.min(1, Math.max(0, (now - themeStart) / THEME_MS));
+      const e = p * p * (3 - 2 * p);
+      base = [
+        Math.round(themeFrom[0] + (themeTo[0] - themeFrom[0]) * e),
+        Math.round(themeFrom[1] + (themeTo[1] - themeFrom[1]) * e),
+        Math.round(themeFrom[2] + (themeTo[2] - themeFrom[2]) * e),
+      ];
+      color = base.join(", ");
+      if (p >= 1) themeStart = 0;
     };
 
     const resize = () => {
@@ -156,7 +183,7 @@ export function DotField() {
     };
 
     const animating = () =>
-      !reduced && (coarse || presence > 0.001 || amp > 0.001 || pointer !== null || ripples.length > 0);
+      !reduced && (themeStart > 0 || coarse || presence > 0.001 || amp > 0.001 || pointer !== null || ripples.length > 0);
 
     const stepLobes = (dt: number) => {
       for (let i = 0; i < lobes.length; i++) {
@@ -173,6 +200,7 @@ export function DotField() {
     };
 
     const draw = (now: number) => {
+      stepThemeColor(now);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, width, height);
 
@@ -450,13 +478,15 @@ export function DotField() {
     };
 
     const themeObserver = new MutationObserver(() => {
-      readColor();
+      readColor(true);
       draw(performance.now());
+      schedule();
     });
     const colorScheme = window.matchMedia("(prefers-color-scheme: dark)");
     const onScheme = () => {
-      readColor();
+      readColor(true);
       draw(performance.now());
+      schedule();
     };
 
     const resizeObserver = new ResizeObserver(resize);
