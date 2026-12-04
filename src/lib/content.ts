@@ -205,32 +205,152 @@ export const KEY_FEATURES = [
   },
 ];
 
-export type GalleryRatio = "landscape" | "square" | "portrait" | "tall";
+export type GalleryImage = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  client?: string;
+};
 
-export type GalleryItem = {
+export type GalleryProject = {
+  slug: string;
+  title: string;
+  description?: string;
+  year: string;
+  images: GalleryImage[];
+};
+
+// Imported from https://marvynanthony.myportfolio.com/. Titles, descriptions, and
+// years are the project headings and listing years on that site; clients are the
+// "Client:" credits printed inside the artwork itself.
+export const GALLERY_PROJECTS: GalleryProject[] = [
+  {
+    slug: "ebb-ember",
+    title: "Ebb & Ember",
+    year: "2025",
+    images: [
+      { src: "/graphic-design/ebb-ember-01.webp", width: 1920, height: 1440, alt: "Ebb & Ember Floating Sauna logo, a flame inside a water droplet over ripples, shown on the side of a floating sauna." },
+      { src: "/graphic-design/ebb-ember-02.webp", width: 1920, height: 1080, alt: "Ebb & Ember Sauna Co. logo centered over a dark, misty forest photograph." },
+      { src: "/graphic-design/ebb-ember-03.webp", width: 1920, height: 1080, alt: "Brand guide page for the Ebb & Ember logo, showing vertical and horizontal lockups on a dark background." },
+      { src: "/graphic-design/ebb-ember-04.webp", width: 1920, height: 1080, alt: "The Ebb & Ember logo on four color fields: pale green, sage, copper, and charcoal." },
+      { src: "/graphic-design/ebb-ember-05.webp", width: 1920, height: 1080, alt: "Brand guide page for the Ebb & Ember color palette." },
+      { src: "/graphic-design/ebb-ember-06.webp", width: 1920, height: 1080, alt: "Brand guide page for Ebb & Ember typography, set in Basal and Inter." },
+    ],
+  },
+  {
+    slug: "kyth",
+    title: "KYTH",
+    description: "Brand Identity & Style Guide",
+    year: "2025",
+    images: [
+      { src: "/graphic-design/kyth-01.webp", width: 1920, height: 1080, alt: "KYTH logo mark on two blade signs mounted to a building facade." },
+      { src: "/graphic-design/kyth-02.webp", width: 1920, height: 1080, alt: "KYTH website shown on a desktop monitor against a taupe background." },
+      { src: "/graphic-design/kyth-03.webp", width: 1920, height: 1080, alt: "KYTH style guide board with the logo mark, wordmark, a photograph of a team working together, the tagline, and the typeface." },
+    ],
+  },
+  {
+    slug: "gungnir-specialty-coffee",
+    title: "Gungnir Specialty Coffee",
+    description: "Brand Design and Style Guide",
+    year: "2019",
+    images: [
+      { src: "/graphic-design/gungnir-specialty-coffee-01.webp", width: 2000, height: 1133, alt: "Gungnir Specialty Coffee bags with the logomark, laid out diagonally on a white surface." },
+      { src: "/graphic-design/gungnir-specialty-coffee-02.webp", width: 2000, height: 1133, alt: "Gungnir Specialty Coffee paper cup and red lid floating above a red band." },
+      { src: "/graphic-design/gungnir-specialty-coffee-03.webp", width: 1080, height: 835, alt: "Style guide page for the Gungnir logotype and logomark, which combines a Norse illustration with a coffee plant." },
+      { src: "/graphic-design/gungnir-specialty-coffee-04.webp", width: 1920, height: 1484, alt: "Style guide page for the Gungnir color palette: deep plum, gold, red, and olive." },
+    ],
+  },
+  {
+    slug: "monolith-climbing",
+    title: "Monolith Climbing",
+    description: "Brand and Apparel Design",
+    year: "2018",
+    images: [
+      { src: "/graphic-design/monolith-climbing-01.webp", width: 1080, height: 720, alt: "Person seen from behind wearing a navy Monolith Climbing T-shirt beside a river with a city skyline." },
+      { src: "/graphic-design/monolith-climbing-02.webp", width: 1080, height: 648, alt: "Gray T-shirt back printed with a mountain graphic and the words Monolith Climbing, Climber's Paradise." },
+      { src: "/graphic-design/monolith-climbing-03.webp", width: 1080, height: 648, alt: "Black T-shirt back printed with Monolith Climbing Club, PDX, Est. MMXVIII, Oregon, on a tan background." },
+      { src: "/graphic-design/monolith-climbing-04.webp", width: 1080, height: 648, alt: "White T-shirt back printed with a topographic map graphic and the word Monolith, on a black background." },
+      { src: "/graphic-design/monolith-climbing-05.webp", width: 1080, height: 648, alt: "Navy T-shirt back printed with a striped mark and the words Monolith Climbing Co." },
+      { src: "/graphic-design/monolith-climbing-06.webp", width: 1080, height: 720, alt: "Climber in a yellow Monolith T-shirt reaching across an indoor bouldering wall." },
+      { src: "/graphic-design/monolith-climbing-07.webp", width: 960, height: 1200, alt: "Hand holding a dark green Monolith shirt with an interlocking monogram, over climbing carabiners." },
+      { src: "/graphic-design/monolith-climbing-08.webp", width: 960, height: 1200, alt: "Person adjusting a black cap with a Monolith Climbing patch, wearing a dark green shirt with the monogram." },
+      { src: "/graphic-design/monolith-climbing-09.webp", width: 1200, height: 800, alt: "Person in a cap and dark green Monolith Climbing T-shirt peering over a wooden fence." },
+    ],
+  },
+  {
+    slug: "picassos-portland-picante",
+    title: "Picasso's Portland Picante",
+    description: "Brand Design and Marketing Strategy",
+    year: "2018",
+    images: [
+      { src: "/graphic-design/picassos-portland-picante-01.webp", width: 1200, height: 800, alt: "Jar of Picasso's salsa with the circular logo, photographed on a dark background." },
+      { src: "/graphic-design/picassos-portland-picante-02.webp", width: 1080, height: 506, alt: "Picasso's logo, a circle containing angular mountain-like lines, in red on charcoal." },
+      { src: "/graphic-design/picassos-portland-picante-03.webp", width: 1080, height: 506, alt: "Picasso's logo in white on a red background." },
+    ],
+  },
+  {
+    slug: "analogue",
+    title: "Analogue",
+    description: "Audiophile Magazine",
+    year: "2019",
+    images: [
+      { src: "/graphic-design/analogue-01.webp", width: 1920, height: 1439, alt: "Analogue magazine cover mockup, a standing issue with a pattern of cassette tapes." },
+      { src: "/graphic-design/analogue-02.webp", width: 1920, height: 2715, alt: "Analogue magazine page with a Release Radar portrait photo and an article titled Riding the Waves of Time, a review of Tame Impala's The Slow Rush." },
+      { src: "/graphic-design/analogue-03.webp", width: 1920, height: 2715, alt: "Analogue magazine page continuing the Tame Impala review, with album artwork and a concert photograph." },
+    ],
+  },
+  {
+    slug: "logo-design",
+    title: "Logo Design",
+    description: "A Series of Commissioned Brand Marks",
+    year: "2022",
+    images: [
+      { src: "/graphic-design/logo-design-01.webp", width: 1080, height: 506, alt: "Daydrink honey wine elixir logo, a gold diamond mark on deep burgundy.", client: "Daydrink Brewing" },
+      { src: "/graphic-design/logo-design-02.webp", width: 1080, height: 506, alt: "Gungnir Specialty Coffee logo, a gold coffee-plant mark on dark plum.", client: "Gungnir Coffee Roasters" },
+      { src: "/graphic-design/logo-design-03.webp", width: 1080, height: 506, alt: "Lupin logo, an outlined three-dimensional letter L crossed by a thin diagonal line, above the Lupin wordmark, on white.", client: "Lupin LLC" },
+      { src: "/graphic-design/logo-design-04.webp", width: 1080, height: 506, alt: "Monolith Climbing monogram logo in gold on black.", client: "Monolith Climbing" },
+      { src: "/graphic-design/logo-design-05.webp", width: 1080, height: 506, alt: "Picasso's logo in white on red.", client: "Picasso Bros." },
+      { src: "/graphic-design/logo-design-06.webp", width: 1080, height: 506, alt: "Shinchi logo, a pink Korean wordmark with an illustrated woman, on pale green.", client: "Shinchi Kimchi" },
+      { src: "/graphic-design/logo-design-07.webp", width: 1080, height: 506, alt: "Slipshod Cavalier script wordmark in cream with a gold outline, on near-black." },
+    ],
+  },
+  {
+    slug: "posters",
+    title: "Posters",
+    description: "A Series of Swiss-styled Illustrations",
+    year: "2020",
+    images: [
+      { src: "/graphic-design/posters-01.webp", width: 2000, height: 1335, alt: "Framed Circa Survive Descensus poster leaning against a white wall, with a black striped cross and a red dot." },
+      { src: "/graphic-design/posters-02.webp", width: 1440, height: 1920, alt: "Circa Survive poster for The Amulet Tour at Hollywood Palladium, Los Angeles, with a large pink-to-yellow gradient X." },
+      { src: "/graphic-design/posters-03.webp", width: 1440, height: 1920, alt: "Circa Survive poster for the Blue Sky Noise 10th anniversary tour at Crystal Ballroom, Portland, with an interlocking multicolor lattice." },
+      { src: "/graphic-design/posters-04.webp", width: 2000, height: 1335, alt: "Framed Tame Impala Currents poster leaning against a white wall, with black stripes, wavy lines, and a purple sphere on a pink-to-yellow gradient." },
+      { src: "/graphic-design/posters-05.webp", width: 721, height: 961, alt: "Tame Impala Innerspeaker poster with concentric blue and yellow circles and a red disc on near-black." },
+      { src: "/graphic-design/posters-06.webp", width: 721, height: 961, alt: "Tame Impala Lonerism poster with magenta stripes, a blue gradient triangle, and a yellow dot." },
+    ],
+  },
+];
+
+export type GalleryItem = GalleryImage & {
   id: string;
-  column: 0 | 1 | 2;
-  ratio: GalleryRatio;
+  title: string;
+  description?: string;
+  year: string;
   caption: string;
 };
 
-const CAPTION = "Project name · Client · Year";
-
-// Column totals are balanced against the staggered column offsets so the
-// masonry grid ends at roughly the same height on desktop.
-export const GALLERY: GalleryItem[] = [
-  { id: "g1", column: 0, ratio: "portrait", caption: CAPTION },
-  { id: "g2", column: 0, ratio: "square", caption: CAPTION },
-  { id: "g3", column: 0, ratio: "landscape", caption: CAPTION },
-  { id: "g4", column: 0, ratio: "square", caption: CAPTION },
-  { id: "g5", column: 1, ratio: "tall", caption: CAPTION },
-  { id: "g6", column: 1, ratio: "square", caption: CAPTION },
-  { id: "g7", column: 1, ratio: "portrait", caption: CAPTION },
-  { id: "g8", column: 2, ratio: "landscape", caption: CAPTION },
-  { id: "g9", column: 2, ratio: "tall", caption: CAPTION },
-  { id: "g10", column: 2, ratio: "square", caption: CAPTION },
-  { id: "g11", column: 2, ratio: "landscape", caption: CAPTION },
-];
+export const GALLERY: GalleryItem[] = GALLERY_PROJECTS.flatMap((project) =>
+  project.images.map((image, index) => ({
+    ...image,
+    id: `${project.slug}-${index + 1}`,
+    title: project.title,
+    description: project.description,
+    year: project.year,
+    caption: [project.title, image.client ?? project.description, project.year]
+      .filter(Boolean)
+      .join(" · "),
+  })),
+);
 
 export const EXPERIENCE = [
   {
