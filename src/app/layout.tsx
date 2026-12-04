@@ -26,7 +26,7 @@ export const viewport: Viewport = {
 
 // Runs before first paint: stored choice wins, otherwise follow the system
 // setting (and keep following it live until the visitor picks a theme).
-const themeScript = `(function(){var d=document.documentElement,k='theme',mq=window.matchMedia('(prefers-color-scheme: dark)');function stored(){try{var v=localStorage.getItem(k);return v==='light'||v==='dark'?v:null}catch(e){return null}}function apply(){var t=stored()||(mq.matches?'dark':'light');d.setAttribute('data-theme',t);d.style.colorScheme=t}apply();if(mq.addEventListener)mq.addEventListener('change',function(){if(!stored())apply()});window.__setTheme=function(t){try{if(t){localStorage.setItem(k,t)}else{localStorage.removeItem(k)}}catch(e){}apply()}})();`;
+const themeScript = `(function(){var d=document.documentElement,k='theme',mq=window.matchMedia('(prefers-color-scheme: dark)'),rm=window.matchMedia('(prefers-reduced-motion: reduce)'),ta=0;function stored(){try{var v=localStorage.getItem(k);return v==='light'||v==='dark'?v:null}catch(e){return null}}function apply(anim){var t=stored()||(mq.matches?'dark':'light');if(anim&&!rm.matches&&d.getAttribute('data-theme')!==t){d.setAttribute('data-theme-anim','');clearTimeout(ta);ta=setTimeout(function(){d.removeAttribute('data-theme-anim')},340)}d.setAttribute('data-theme',t);d.style.colorScheme=t}apply(false);if(mq.addEventListener)mq.addEventListener('change',function(){if(!stored())apply(true)});window.__setTheme=function(t){try{if(t){localStorage.setItem(k,t)}else{localStorage.removeItem(k)}}catch(e){}apply(true)}})();`;
 
 // Flags the first view of a session for the loader before first paint. Skipped
 // for reduced motion; sessionStorage is the "once per session" memory.

@@ -141,12 +141,7 @@
  * Letter-spacing is the Figma px value expressed in em.
  */
 @layer components {
-  .t-display {
-    font-weight: 500;
-    font-size: clamp(48px, min(12.2vw, 21svh), 176px);
-    line-height: 0.943;
-    letter-spacing: -0.05em;
-  }
+  .t-display,
   .t-h1 {
     font-weight: 500;
     font-size: 44px;
@@ -210,6 +205,7 @@
   }
 
   @media (min-width: 768px) {
+    .t-display,
     .t-h1 {
       font-size: clamp(44px, 5.278vw, 76px);
       line-height: 1.0526;
@@ -332,4 +328,24 @@ html[data-intro="on"] {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/*
+ * Light/dark switch. The theme script sets html[data-theme-anim] for ~0.3s
+ * around a manual or system-driven change only, so first load, navigation and
+ * reduced-motion visitors never see a colour transition.
+ */
+html[data-theme-anim],
+html[data-theme-anim] *:not(.theme-icon),
+html[data-theme-anim] *::before,
+html[data-theme-anim] *::after {
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease,
+    fill 260ms ease,
+    stroke 260ms ease,
+    box-shadow 260ms ease,
+    outline-color 260ms ease,
+    text-decoration-color 260ms ease !important;
 }
