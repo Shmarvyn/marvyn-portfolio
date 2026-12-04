@@ -2,31 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GALLERY, type GalleryItem, type GalleryRatio } from "@/lib/content";
-import { Placeholder } from "./ui";
+import Image from "next/image";
+import { GALLERY, type GalleryItem } from "@/lib/content";
 
-const RATIO: Record<GalleryRatio, string> = {
-  landscape: "aspect-[3/2]",
-  square: "aspect-square",
-  portrait: "aspect-[4/5]",
-  tall: "aspect-[2/3]",
-};
-
-// Desktop tiles use the Figma heights (200 / 300 / 375 / 450) against the
-// 5 / 3 / 4 column widths at 1440, expressed as aspect ratios so they scale.
-const TILE_HEIGHT: Record<GalleryRatio, number> = {
-  landscape: 200,
-  square: 300,
-  portrait: 375,
-  tall: 450,
-};
+// Desktop column widths at 1440 (5 / 3 / 4 of 12 columns), used to balance the
+// masonry columns against their staggered top offsets.
 const COLUMN_WIDTH = [519.333, 302, 410.667] as const;
-const RATIO_VALUE: Record<GalleryRatio, number> = {
-  landscape: 3 / 2,
-  square: 1,
-  portrait: 4 / 5,
-  tall: 2 / 3,
-};
+const COLUMN_OFFSET = [0, 160, 80] as const;
+const TILE_GAP = 48 + 44;
 
 const COLUMN_STYLE = [
   "md:col-span-5",
@@ -129,14 +112,24 @@ function Lightbox({
           ←
         </button>
         <figure className="flex max-h-full min-h-0 flex-col items-center gap-3">
-          <Placeholder
-            label="Image"
+          <div
+            className="relative max-w-full overflow-hidden rounded-[4px] border border-line bg-placeholder"
             style={{
-              aspectRatio: RATIO_VALUE[item.ratio],
-              height: `min(68svh, calc(min(86vw, 1000px) / ${RATIO_VALUE[item.ratio]}))`,
+              aspectRatio: item.width / item.height,
+              height: `min(68svh, calc(min(86vw, 1000px) / ${item.width / item.height}))`,
             }}
-          />
-          <figcaption className="t-small text-ink-2">
+          >
+            <Image
+              key={item.id}
+              src={item.src}
+              alt={item.alt}
+              fill
+              sizes="(min-width: 1024px) 1000px, 86vw"
+              className="object-contain"
+              priority
+            />
+          </div>
+          <figcaption className="t-small text-center text-ink-2">
             {item.caption}
           </figcaption>
         </figure>
@@ -171,8 +164,56 @@ function Lightbox({
   );
 }
 
-const COLUMNS = [0, 1, 2].map((c) => GALLERY.filter((item) => item.column === c));
-const FLAT = COLUMNS.flat();
+// Fill the shortest column next so the sequence stays in project order and the
+// grid ends at roughly the same height on desktop.
+const COLUMNS = (() => {
+  const columns: GalleryItem[][] = [[], [], []];
+  const heights: number[] = [...COLUMN_OFFSET];
+  for (const item of GALLERY) {
+    const c = heights.indexOf(Math.min(...heights));
+    columns[c].push(item);
+    heights[c] += (COLUMN_WIDTH[c] * item.height) / item.width + TILE_GAP;
+  }
+  return columns;
+})();
+
+function Tile({
+  item,
+  onOpen,
+}: {
+  item: GalleryItem;
+  onOpen: (index: number, opener: HTMLElement) => void;
+}) {
+  const index = GALLERY.indexOf(item);
+  return (
+    <li className="mb-8 break-inside-avoid md:mb-0">
+      <button
+        type="button"
+        onClick={(event) => onOpen(index, event.currentTarget)}
+        className="group flex w-full cursor-zoom-in flex-col gap-[10px] text-left"
+        aria-label={`Open image ${index + 1} of ${GALLERY.length}: ${item.caption}`}
+      >
+        <div className="relative w-full">
+          <Image
+            src={item.src}
+            alt={item.alt}
+            width={item.width}
+            height={item.height}
+            sizes="(min-width: 768px) 40vw, 50vw"
+            className="h-auto w-full rounded-[4px] border border-line bg-placeholder transition-opacity duration-200 group-hover:opacity-90"
+          />
+          <span
+            aria-hidden
+            className="t-label absolute bottom-5 left-5 rounded-full border border-line bg-page px-3 py-[6px] text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            View ↗
+          </span>
+        </div>
+        <span className="t-small text-ink-3">{item.caption}</span>
+      </button>
+    </li>
+  );
+}
 
 export function GalleryBrowser() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
@@ -183,57 +224,32 @@ export function GalleryBrowser() {
     requestAnimationFrame(() => openerRef.current?.focus());
   }, []);
 
+  const open = useCallback((index: number, opener: HTMLElement) => {
+    openerRef.current = opener;
+    setOpenIndex(index);
+  }, []);
+
   return (
     <>
       <section aria-label="Gallery" className="page-x pb-24 md:pb-40">
-        <div className="columns-2 gap-x-4 md:grid md:columns-auto md:grid-cols-12 md:items-start md:gap-x-[var(--gutter)]">
+        <ul className="columns-2 gap-x-4 md:hidden">
+          {GALLERY.map((item) => (
+            <Tile key={item.id} item={item} onOpen={open} />
+          ))}
+        </ul>
+        <div className="hidden md:grid md:grid-cols-12 md:items-start md:gap-x-[var(--gutter)]">
           {COLUMNS.map((items, c) => (
-            <ul
-              key={c}
-              className={`contents md:flex md:min-w-0 md:flex-col md:gap-12 ${COLUMN_STYLE[c]}`}
-            >
-              {items.map((item) => {
-                const flatIndex = FLAT.indexOf(item);
-                return (
-                  <li key={item.id} className="mb-8 break-inside-avoid md:mb-0">
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        openerRef.current = event.currentTarget;
-                        setOpenIndex(flatIndex);
-                      }}
-                      className="group flex w-full cursor-zoom-in flex-col gap-[10px] text-left"
-                      aria-label={`Open image ${flatIndex + 1} of ${FLAT.length}: ${item.caption}`}
-                    >
-                      <div className="relative w-full">
-                        <Placeholder
-                          label="Image"
-                          className={`w-full transition-colors duration-200 group-hover:bg-sunken md:aspect-(--ar) ${RATIO[item.ratio]}`}
-                          style={
-                            {
-                              "--ar": COLUMN_WIDTH[c] / TILE_HEIGHT[item.ratio],
-                            } as React.CSSProperties
-                          }
-                        />
-                        <span
-                          aria-hidden
-                          className="t-label absolute bottom-5 left-5 rounded-full border border-line bg-page px-3 py-[6px] text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-                        >
-                          View ↗
-                        </span>
-                      </div>
-                      <span className="t-small text-ink-3">{item.caption}</span>
-                    </button>
-                  </li>
-                );
-              })}
+            <ul key={c} className={`flex min-w-0 flex-col gap-12 ${COLUMN_STYLE[c]}`}>
+              {items.map((item) => (
+                <Tile key={item.id} item={item} onOpen={open} />
+              ))}
             </ul>
           ))}
         </div>
       </section>
 
-      {openIndex !== null && FLAT[openIndex] && (
-        <Lightbox items={FLAT} index={openIndex} onClose={close} onIndex={setOpenIndex} />
+      {openIndex !== null && GALLERY[openIndex] && (
+        <Lightbox items={GALLERY} index={openIndex} onClose={close} onIndex={setOpenIndex} />
       )}
     </>
   );
