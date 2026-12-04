@@ -35,6 +35,15 @@ export async function generateMetadata({
   };
 }
 
+// Landscape images fill the page column (1280px max, 40px/80px side padding);
+// portraits are capped at 82svh, approximated here for a 900px-tall viewport.
+function imageSizes(ratio: number) {
+  const column = "(min-width: 1440px) 1280px, (min-width: 768px) calc(100vw - 160px)";
+  if (ratio >= 1) return `${column}, calc(100vw - 40px)`;
+  const capped = Math.round(738 * ratio);
+  return `(min-width: 768px) min(calc(100vw - 160px), ${capped}px), calc(100vw - 40px)`;
+}
+
 function AdjacentLink({
   direction,
   project,
@@ -97,9 +106,12 @@ export default async function GraphicDesignProjectPage({
               alt={image.alt}
               width={image.width}
               height={image.height}
-              priority={index === 0}
-              sizes="(min-width: 1200px) 1080px, 100vw"
-              style={{ maxWidth: `min(100%, calc(82svh * ${image.width / image.height}))` }}
+              quality={90}
+              preload={index === 0}
+              sizes={imageSizes(image.width / image.height)}
+              style={{
+                maxWidth: `min(100%, ${image.width}px, calc(82svh * ${image.width / image.height}))`,
+              }}
               className="h-auto w-full rounded-[4px] border border-line bg-placeholder"
             />
           </li>
