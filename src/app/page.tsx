@@ -15,10 +15,10 @@ export default function HomePage() {
           <hr className="border-0 border-t border-ink" />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-x-[var(--gutter)]">
             <Label className="md:col-span-3">01 — How I help</Label>
-            <p className="t-h1 md:col-span-9">
+            <h2 className="t-h2 md:col-span-9">
               I design products and systems that are intuitive and easy to use, driving
               usability that aligns with business goals.
-            </p>
+            </h2>
           </div>
         </div>
 
