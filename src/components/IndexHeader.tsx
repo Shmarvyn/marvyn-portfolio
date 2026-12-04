@@ -8,7 +8,7 @@ export function IndexHeader({
   children,
   tight,
 }: {
-  label: string;
+  label?: string;
   title: string;
   sub: string;
   children?: ReactNode;
@@ -21,8 +21,10 @@ export function IndexHeader({
       }`}
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-x-[var(--gutter)]">
-        <Label className="md:col-span-3">{label}</Label>
-        <div className="flex flex-col gap-6 md:col-span-9 md:gap-10">
+        {label && <Label className="md:col-span-3">{label}</Label>}
+        <div
+          className={`flex flex-col gap-6 md:gap-10 ${label ? "md:col-span-9" : "md:col-span-9 md:col-start-4"}`}
+        >
           <h1 className="t-h1">{title}</h1>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-9 md:gap-x-[var(--gutter)]">
             <p className="t-body text-ink-2 md:t-lead md:col-span-6 md:col-start-4">{sub}</p>
