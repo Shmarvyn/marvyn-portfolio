@@ -215,22 +215,24 @@ export type GalleryImage = {
 
 export type GalleryProject = {
   slug: string;
+  cover: Omit<GalleryImage, "client">;
   title: string;
   description?: string;
   year: string;
   images: GalleryImage[];
 };
 
-// Imported from https://marvynanthony.myportfolio.com/. Titles, descriptions, and
-// years are the project headings and listing years on that site; clients are the
+// Imported from https://marvynanthony.myportfolio.com/ (project order, covers,
+// titles, descriptors, and years as listed on /work). Image clients are the
 // "Client:" credits printed inside the artwork itself.
 export const GALLERY_PROJECTS: GalleryProject[] = [
   {
     slug: "ebb-ember",
+    cover: { src: "/graphic-design/ebb-ember-cover.webp", width: 1920, height: 1082, alt: "Ebb & Ember Floating Sauna logo on the side of a floating sauna." },
     title: "Ebb & Ember",
     year: "2025",
     images: [
-      { src: "/graphic-design/ebb-ember-01.webp", width: 1920, height: 1440, alt: "Ebb & Ember Floating Sauna logo, a flame inside a water droplet over ripples, shown on the side of a floating sauna." },
+      { src: "/graphic-design/ebb-ember-01.webp", width: 2400, height: 1800, alt: "Ebb & Ember Floating Sauna logo, a flame inside a water droplet over ripples, shown on the side of a floating sauna." },
       { src: "/graphic-design/ebb-ember-02.webp", width: 1920, height: 1080, alt: "Ebb & Ember Sauna Co. logo centered over a dark, misty forest photograph." },
       { src: "/graphic-design/ebb-ember-03.webp", width: 1920, height: 1080, alt: "Brand guide page for the Ebb & Ember logo, showing vertical and horizontal lockups on a dark background." },
       { src: "/graphic-design/ebb-ember-04.webp", width: 1920, height: 1080, alt: "The Ebb & Ember logo on four color fields: pale green, sage, copper, and charcoal." },
@@ -240,6 +242,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "kyth",
+    cover: { src: "/graphic-design/kyth-cover.webp", width: 1916, height: 1080, alt: "KYTH logo mark on blade signs mounted to a building facade." },
     title: "KYTH",
     description: "Brand Identity & Style Guide",
     year: "2025",
@@ -251,18 +254,20 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "gungnir-specialty-coffee",
+    cover: { src: "/graphic-design/gungnir-specialty-coffee-cover.webp", width: 1920, height: 1082, alt: "Gungnir Specialty Coffee bags laid out diagonally on a white surface." },
     title: "Gungnir Specialty Coffee",
     description: "Brand Design and Style Guide",
     year: "2019",
     images: [
-      { src: "/graphic-design/gungnir-specialty-coffee-01.webp", width: 2000, height: 1133, alt: "Gungnir Specialty Coffee bags with the logomark, laid out diagonally on a white surface." },
-      { src: "/graphic-design/gungnir-specialty-coffee-02.webp", width: 2000, height: 1133, alt: "Gungnir Specialty Coffee paper cup and red lid floating above a red band." },
+      { src: "/graphic-design/gungnir-specialty-coffee-01.webp", width: 2400, height: 1360, alt: "Gungnir Specialty Coffee bags with the logomark, laid out diagonally on a white surface." },
+      { src: "/graphic-design/gungnir-specialty-coffee-02.webp", width: 2400, height: 1360, alt: "Gungnir Specialty Coffee paper cup and red lid floating above a red band." },
       { src: "/graphic-design/gungnir-specialty-coffee-03.webp", width: 1080, height: 835, alt: "Style guide page for the Gungnir logotype and logomark, which combines a Norse illustration with a coffee plant." },
-      { src: "/graphic-design/gungnir-specialty-coffee-04.webp", width: 1920, height: 1484, alt: "Style guide page for the Gungnir color palette: deep plum, gold, red, and olive." },
+      { src: "/graphic-design/gungnir-specialty-coffee-04.webp", width: 2400, height: 1855, alt: "Style guide page for the Gungnir color palette: deep plum, gold, red, and olive." },
     ],
   },
   {
     slug: "monolith-climbing",
+    cover: { src: "/graphic-design/monolith-climbing-cover.webp", width: 1080, height: 607, alt: "Person seen from behind wearing a navy Monolith Climbing T-shirt beside a river with a city skyline." },
     title: "Monolith Climbing",
     description: "Brand and Apparel Design",
     year: "2018",
@@ -280,6 +285,7 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "picassos-portland-picante",
+    cover: { src: "/graphic-design/picassos-portland-picante-cover.webp", width: 1200, height: 676, alt: "Jar of Picasso's salsa with the circular logo, photographed on a dark background." },
     title: "Picasso's Portland Picante",
     description: "Brand Design and Marketing Strategy",
     year: "2018",
@@ -291,17 +297,19 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "analogue",
+    cover: { src: "/graphic-design/analogue-cover.webp", width: 1920, height: 1082, alt: "Analogue magazine cover mockup, a standing issue with a pattern of cassette tapes." },
     title: "Analogue",
     description: "Audiophile Magazine",
     year: "2019",
     images: [
-      { src: "/graphic-design/analogue-01.webp", width: 1920, height: 1439, alt: "Analogue magazine cover mockup, a standing issue with a pattern of cassette tapes." },
+      { src: "/graphic-design/analogue-01.webp", width: 2400, height: 1798, alt: "Analogue magazine cover mockup, a standing issue with a pattern of cassette tapes." },
       { src: "/graphic-design/analogue-02.webp", width: 1920, height: 2715, alt: "Analogue magazine page with a Release Radar portrait photo and an article titled Riding the Waves of Time, a review of Tame Impala's The Slow Rush." },
       { src: "/graphic-design/analogue-03.webp", width: 1920, height: 2715, alt: "Analogue magazine page continuing the Tame Impala review, with album artwork and a concert photograph." },
     ],
   },
   {
     slug: "logo-design",
+    cover: { src: "/graphic-design/logo-design-cover.webp", width: 757, height: 427, alt: "Shinchi logo, a pink Korean wordmark with an illustrated woman, on pale green." },
     title: "Logo Design",
     description: "A Series of Commissioned Brand Marks",
     year: "2022",
@@ -317,40 +325,33 @@ export const GALLERY_PROJECTS: GalleryProject[] = [
   },
   {
     slug: "posters",
+    cover: { src: "/graphic-design/posters-cover.webp", width: 1920, height: 1080, alt: "Framed Circa Survive Descensus poster leaning against a white wall." },
     title: "Posters",
     description: "A Series of Swiss-styled Illustrations",
     year: "2020",
     images: [
-      { src: "/graphic-design/posters-01.webp", width: 2000, height: 1335, alt: "Framed Circa Survive Descensus poster leaning against a white wall, with a black striped cross and a red dot." },
-      { src: "/graphic-design/posters-02.webp", width: 1440, height: 1920, alt: "Circa Survive poster for The Amulet Tour at Hollywood Palladium, Los Angeles, with a large pink-to-yellow gradient X." },
-      { src: "/graphic-design/posters-03.webp", width: 1440, height: 1920, alt: "Circa Survive poster for the Blue Sky Noise 10th anniversary tour at Crystal Ballroom, Portland, with an interlocking multicolor lattice." },
-      { src: "/graphic-design/posters-04.webp", width: 2000, height: 1335, alt: "Framed Tame Impala Currents poster leaning against a white wall, with black stripes, wavy lines, and a purple sphere on a pink-to-yellow gradient." },
+      { src: "/graphic-design/posters-01.webp", width: 2400, height: 1602, alt: "Framed Circa Survive Descensus poster leaning against a white wall, with a black striped cross and a red dot." },
+      { src: "/graphic-design/posters-02.webp", width: 1920, height: 2560, alt: "Circa Survive poster for The Amulet Tour at Hollywood Palladium, Los Angeles, with a large pink-to-yellow gradient X." },
+      { src: "/graphic-design/posters-03.webp", width: 1920, height: 2560, alt: "Circa Survive poster for the Blue Sky Noise 10th anniversary tour at Crystal Ballroom, Portland, with an interlocking multicolor lattice." },
+      { src: "/graphic-design/posters-04.webp", width: 2400, height: 1602, alt: "Framed Tame Impala Currents poster leaning against a white wall, with black stripes, wavy lines, and a purple sphere on a pink-to-yellow gradient." },
       { src: "/graphic-design/posters-05.webp", width: 721, height: 961, alt: "Tame Impala Innerspeaker poster with concentric blue and yellow circles and a red disc on near-black." },
       { src: "/graphic-design/posters-06.webp", width: 721, height: 961, alt: "Tame Impala Lonerism poster with magenta stripes, a blue gradient triangle, and a yellow dot." },
     ],
   },
 ];
 
-export type GalleryItem = GalleryImage & {
-  id: string;
-  title: string;
-  description?: string;
-  year: string;
-  caption: string;
-};
+export function getGalleryProject(slug: string) {
+  return GALLERY_PROJECTS.find((p) => p.slug === slug);
+}
 
-export const GALLERY: GalleryItem[] = GALLERY_PROJECTS.flatMap((project) =>
-  project.images.map((image, index) => ({
-    ...image,
-    id: `${project.slug}-${index + 1}`,
-    title: project.title,
-    description: project.description,
-    year: project.year,
-    caption: [project.title, image.client ?? project.description, project.year]
-      .filter(Boolean)
-      .join(" · "),
-  })),
-);
+export function getAdjacentGalleryProjects(slug: string) {
+  const i = GALLERY_PROJECTS.findIndex((p) => p.slug === slug);
+  const n = GALLERY_PROJECTS.length;
+  return {
+    previous: GALLERY_PROJECTS[(i - 1 + n) % n],
+    next: GALLERY_PROJECTS[(i + 1) % n],
+  };
+}
 
 export const EXPERIENCE = [
   {
