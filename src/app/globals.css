@@ -306,14 +306,6 @@ html[data-intro="on"] #intro {
 html[data-intro="on"] {
   overflow: hidden;
 }
-.intro-lattice {
-  background-image: radial-gradient(circle, var(--ink) 1.1px, transparent 1.6px);
-  background-size: 28px 28px;
-  background-position: 14px 14px;
-  opacity: 0;
-  animation: lattice-in 300ms ease-out 40ms forwards;
-}
-
 @keyframes menu-rise {
   from {
     opacity: 0;
@@ -332,12 +324,6 @@ html[data-intro="on"] {
     transform: scaleX(1);
   }
 }
-@keyframes lattice-in {
-  to {
-    opacity: 0.2;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
