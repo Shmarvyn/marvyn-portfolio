@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertIcon } from "./icons";
 import { Button } from "./Button";
 
 export function GateForm({ next, initialError }: { next: string; initialError: boolean }) {
@@ -53,9 +52,9 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
         Password
       </label>
       <div
-        className={`flex items-center rounded-[2px] border bg-page transition-shadow ${
+        className={`flex items-center rounded-[4px] border bg-page transition-shadow ${
           error
-            ? "border-danger shadow-[0_0_0_1px_var(--danger)]"
+            ? "border-signal shadow-[0_0_0_1px_var(--signal)]"
             : "border-line focus-within:border-ink focus-within:shadow-[0_0_0_1px_var(--ink)]"
         }`}
       >
@@ -76,7 +75,7 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
           type="button"
           aria-pressed={visible}
           onClick={() => setVisible((v) => !v)}
-          className="t-small mr-1 cursor-pointer rounded-[2px] px-3 py-2 text-ink-2 hover:text-ink"
+          className="t-small mr-1 cursor-pointer rounded-full px-3 py-2 text-ink-2 hover:text-ink"
         >
           {visible ? "Hide" : "Show"}
           <span className="sr-only"> password</span>
@@ -85,8 +84,8 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
 
       <div className="min-h-5" aria-live="polite">
         {error && (
-          <p id="gate-error" role="alert" className="t-small flex items-center gap-2 text-danger">
-            <AlertIcon />
+          <p id="gate-error" role="alert" className="t-small flex items-center gap-2 text-ink">
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-signal" />
             Incorrect password. Please try again.
           </p>
         )}

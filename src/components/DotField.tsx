@@ -3,14 +3,22 @@
 import { useEffect, useRef } from "react";
 
 const SPACING = 40;
-const REST_RADIUS = 1; // 2px dots
-const MAX_RADIUS = 3.75; // ~7.5px when fully lit
-const REST_ALPHA = 0.2;
+// Each lattice point is a thin vertical stem (a bar of a waveform) through its
+// grid point. Stems are 0px tall at rest and nothing is drawn; their half-height
+// and alpha grow continuously from 0 with field strength, so they never pop.
+const STEM_WIDTH = 1; // px, crisp at any DPR (x is snapped to the device pixel)
+const STEM_MAX_HALF = 20; // px above and below the grid point at full strength
+const STEM_MAX_HALF_TOUCH = 16;
+const STEM_VARIATION = 0.45; // share of the height the organic variation can remove
+const MIN_STEM_HALF = 0.6; // below this a stem is invisible, so skip the draw call
+const EDGE_ALPHA_GAIN = 1.6; // alpha reaches 1 before the stem is fully grown
+const AMP_IN_MS = 260; // stems grow while the cursor moves
+const SETTLE_MS = 1100; // and settle back to 0 once it stops
+const IDLE_MS = 140; // pause before the cursor counts as stopped
 const HEAT_MAX_ALPHA = 0.92;
 const MOUSE_INFLUENCE = 240;
 const TOUCH_INFLUENCE = 120;
-const MAX_PUSH = 16;
-const FADE_IN_MS = 200;
+const FADE_IN_MS = 320;
 const FADE_OUT_MS = 400;
 const TOUCH_FADE_OUT_MS = 600;
 const DRIFT_LOOP_MS = 12000;
@@ -32,7 +40,6 @@ const WOBBLE_A = 0.16; // 3-lobe silhouette wobble amplitude
 const WOBBLE_B = 0.09; // 5-lobe silhouette wobble amplitude
 const SWELL_MAX = 0.22; // extra field radius at high pointer speed
 const SWELL_SPEED = 2600; // px/s that reaches full swell
-const BLOB_PUSH = 0.45; // share of MAX_PUSH used by the blob
 
 // Ripples are a gentle hint: few, slow, low-amplitude and short-lived.
 const RIPPLE_SPEED = 300; // px/s ring expansion
@@ -45,88 +52,28 @@ const RIPPLE_MIN_GAP_MS = 220;
 const RIPPLE_MAX = 3;
 const RIPPLE_AMP_MIN = 0.3;
 const RIPPLE_AMP_MAX = 0.6;
-const RIPPLE_PUSH = 3;
-const RIPPLE_SCALE = 0.5;
+const RIPPLE_STEM_GAIN = 0.8; // stem height per unit of ripple crest
+const RIPPLE_PHASE_X = 0.012; // rad per px: phase offset across columns
 const RIPPLE_ALPHA = 0.6;
 const RIPPLE_HEAT = 0.55;
-const RIPPLE_HEAT_MAX = 0.3;
+const RIPPLE_HEAT_MAX = 0.22;
 
 type RGB = [number, number, number];
 
-// Gradient stops by field strength: 0 = outer edge, 1 = blob core. Same colors
-// in light and dark. Colors are blended in OKLab so mid-tones stay clean.
-const HEAT_STOPS: [number, string][] = [
-  [0, "#F85D54"],
-  [0.5, "#EFB356"],
-  [1, "#F291C3"],
-];
-const HEAT_STEPS = 64;
-// Below this field strength dots are still the neutral colour; the heat tint
-// eases in over HEAT_EDGE so the outer ring fades back to the base lattice.
-const HEAT_EDGE = 0.22;
-const HEAT_CURVE = 1.3; // >1 keeps the core tight
-
-const hexToRgb = (hex: string): RGB => {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+const hash = (x: number, y: number) => {
+  const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return h - Math.floor(h);
 };
 
-const srgbToLinear = (v: number) => {
-  const c = v / 255;
-  return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
-};
-const linearToSrgb = (v: number) => {
-  const c = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-  return Math.round(Math.min(1, Math.max(0, c)) * 255);
-};
-
-function rgbToOklab([r, g, b]: RGB): RGB {
-  const lr = srgbToLinear(r);
-  const lg = srgbToLinear(g);
-  const lb = srgbToLinear(b);
-  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
-  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
-  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
-  return [
-    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  ];
-}
-
-function oklabToRgb([L, A, B]: RGB): RGB {
-  const l = Math.pow(L + 0.3963377774 * A + 0.2158037573 * B, 3);
-  const m = Math.pow(L - 0.1055613458 * A - 0.0638541728 * B, 3);
-  const s = Math.pow(L - 0.0894841775 * A - 1.291485548 * B, 3);
-  return [
-    linearToSrgb(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
-    linearToSrgb(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
-    linearToSrgb(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
-  ];
-}
-
-function buildHeatLut(stops: [number, string][]): RGB[] {
-  const parsed = stops.map(([at, hex]) => [at, rgbToOklab(hexToRgb(hex))] as const);
-  const lut: RGB[] = [];
-  for (let i = 0; i < HEAT_STEPS; i++) {
-    const t = i / (HEAT_STEPS - 1);
-    let k = 1;
-    while (k < parsed.length - 1 && parsed[k][0] < t) k++;
-    const [a0, c0] = parsed[k - 1];
-    const [a1, c1] = parsed[k];
-    const f = Math.min(1, Math.max(0, (t - a0) / (a1 - a0)));
-    lut.push(
-      oklabToRgb([
-        c0[0] + (c1[0] - c0[0]) * f,
-        c0[1] + (c1[1] - c0[1]) * f,
-        c0[2] + (c1[2] - c0[2]) * f,
-      ]),
-    );
-  }
-  return lut;
-}
-
-const HEAT_LUT = buildHeatLut(HEAT_STOPS);
+// Quiet Ledger: one signal-red accent. Dots near the cursor swell and shift
+// from neutral ink to signal, fading back to ink at the edge of the field.
+const SIGNAL: RGB = [248, 93, 84]; // #F85D54
+const HEAT_FROM = 0.04; // field strength where the tint starts
+const HEAT_TO = 0.7; // field strength where dots are fully signal
+const HEAT_CURVE = 1.3; // >1 keeps the red core tight
+const RING_RADIUS = 0.82; // thin ring radius as a share of the field radius
+const RING_ALPHA = 0.32;
+const RING_DASH = [3, 5];
 
 type Pointer = {
   x: number;
@@ -175,6 +122,8 @@ export function DotField() {
     let fadeOutMs = FADE_OUT_MS;
     let radius = MOUSE_INFLUENCE;
     let swell = 0;
+    let amp = 0;
+    let lastMove = 0;
 
     const lobes: Lobe[] = LOBES.map(() => ({ x: 0, y: 0, vx: 0, vy: 0 }));
     const ripples: Ripple[] = [];
@@ -207,7 +156,7 @@ export function DotField() {
     };
 
     const animating = () =>
-      !reduced && (coarse || presence > 0.001 || pointer !== null || ripples.length > 0);
+      !reduced && (coarse || presence > 0.001 || amp > 0.001 || pointer !== null || ripples.length > 0);
 
     const stepLobes = (dt: number) => {
       for (let i = 0; i < lobes.length; i++) {
@@ -239,25 +188,21 @@ export function DotField() {
       const phase = (now % DRIFT_LOOP_MS) / DRIFT_LOOP_MS;
       const sec = now / 1000;
       const fieldR = radius * (1 + swell);
-      const pushScale = radius / MOUSE_INFLUENCE > 0.6 ? 1 : 0.6;
+      const ampE = amp * amp * (3 - 2 * amp);
+      const half = coarse ? STEM_MAX_HALF_TOUCH : STEM_MAX_HALF;
 
-      ctx.fillStyle = `rgba(${color}, ${REST_ALPHA})`;
-      ctx.beginPath();
-      const lit: { x: number; y: number; r: number; a: number; c: string | null }[] = [];
+      ctx.lineWidth = STEM_WIDTH;
+      ctx.lineCap = "round";
 
       for (let y = y0; y <= height + SPACING; y += SPACING) {
         for (let x = x0; x <= width + SPACING; x += SPACING) {
-          let px = x;
-          let py = y;
-          let r = REST_RADIUS;
-          let a = REST_ALPHA;
+          let s = 0; // stem half-height as a share of the maximum
+          let a = 0;
           let c: string | null = null;
           let heatP = 0;
 
           if (blobOn) {
             let rest = 1;
-            let dirX = 0;
-            let dirY = 0;
             for (let i = 0; i < lobes.length; i++) {
               const l = lobes[i];
               const dx = x - l.x;
@@ -276,22 +221,17 @@ export function DotField() {
               if (u >= 1) continue;
               const f = (1 - u * u) * (1 - u * u) * LOBES[i].w;
               rest *= 1 - f;
-              if (d > 0.001) {
-                dirX += (dx / d) * f;
-                dirY += (dy / d) * f;
-              }
             }
-            const field = (1 - rest) * eased;
+            const field = (1 - rest) * eased * ampE;
             if (field > 0.002) {
-              const dl = Math.hypot(dirX, dirY);
-              const push = MAX_PUSH * BLOB_PUSH * pushScale * field;
-              if (dl > 0.001) {
-                const norm = Math.min(1, dl) / dl;
-                px += dirX * norm * push;
-                py += dirY * norm * push;
-              }
-              r = REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * field;
-              a = REST_ALPHA + (1 - REST_ALPHA) * field;
+              // Low-frequency drift along the columns plus a per-stem offset keeps
+              // the heights organic (audio-like) while the x positions stay on the grid.
+              const n =
+                0.6 * Math.sin(x * 0.045 + y * 0.021 + sec * 1.5) +
+                0.4 * Math.sin(x * 0.12 - sec * 1.05 + hash(x, y) * 6.283);
+              const v = 1 - STEM_VARIATION * (0.5 - 0.5 * n);
+              s = field * v;
+              a = Math.min(1, field * EDGE_ALPHA_GAIN);
               heatP = Math.pow(field, HEAT_CURVE);
             }
           }
@@ -300,9 +240,7 @@ export function DotField() {
             for (const rp of ripples) {
               const age = now - rp.born;
               const ring = (RIPPLE_SPEED * age) / 1000;
-              const dx = x - rp.x;
-              const dy = y - rp.y;
-              const d = Math.hypot(dx, dy);
+              const d = Math.hypot(x - rp.x, y - rp.y);
               const off = d - ring;
               if (Math.abs(off) > RIPPLE_WIDTH * 2.2) continue;
               const life = 1 - age / RIPPLE_LIFE_MS;
@@ -314,28 +252,25 @@ export function DotField() {
                 life *
                 (attack * attack * (3 - 2 * attack)) *
                 (1 / (1 + ring / 420));
-              const wave = Math.cos((off / RIPPLE_WAVELENGTH) * Math.PI * 2);
-              if (d > 0.001) {
-                px += (dx / d) * wave * env * RIPPLE_PUSH * pushScale;
-                py += (dy / d) * wave * env * RIPPLE_PUSH * pushScale;
-              }
+              // A bump travelling outwards; the x term shifts the phase across
+              // columns so the crests lean like a sound wave moving over the stems.
+              const wave = Math.cos((off / RIPPLE_WAVELENGTH) * Math.PI * 2 + x * RIPPLE_PHASE_X);
               const crest = Math.max(0, wave) * env;
-              r = Math.max(r, REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * Math.min(1, RIPPLE_SCALE * crest));
-              a = Math.max(a, REST_ALPHA + (1 - REST_ALPHA) * Math.min(1, crest * RIPPLE_ALPHA));
+              s = Math.max(s, Math.min(1, RIPPLE_STEM_GAIN * crest));
+              a = Math.max(a, Math.min(1, crest * RIPPLE_ALPHA));
               heatP = Math.max(heatP, Math.min(RIPPLE_HEAT_MAX, crest * RIPPLE_HEAT));
             }
           }
 
           if (heatP > 0) {
-            const edge = Math.min(1, heatP / HEAT_EDGE);
+            const edge = Math.min(1, Math.max(0, (heatP - HEAT_FROM) / (HEAT_TO - HEAT_FROM)));
             const w = edge * edge * (3 - 2 * edge);
             if (w > 0.002) {
-              const rgb = HEAT_LUT[Math.min(HEAT_STEPS - 1, Math.round(heatP * (HEAT_STEPS - 1)))];
-              const R = Math.round(base[0] + (rgb[0] - base[0]) * w);
-              const G = Math.round(base[1] + (rgb[1] - base[1]) * w);
-              const B = Math.round(base[2] + (rgb[2] - base[2]) * w);
+              const R = Math.round(base[0] + (SIGNAL[0] - base[0]) * w);
+              const G = Math.round(base[1] + (SIGNAL[1] - base[1]) * w);
+              const B = Math.round(base[2] + (SIGNAL[2] - base[2]) * w);
               c = `${R}, ${G}, ${B}`;
-              a = Math.min(a, REST_ALPHA + (HEAT_MAX_ALPHA - REST_ALPHA) * Math.min(1, heatP * 1.4 + 0.15));
+              a = Math.min(a, HEAT_MAX_ALPHA * Math.min(1, heatP * 1.4 + 0.15));
             }
           }
 
@@ -344,25 +279,38 @@ export function DotField() {
             const wave = 0.5 + 0.5 * Math.sin((phase - travel) * Math.PI * 2);
             const k = Math.pow(wave, 5) * 0.55;
             if (k > 0.01) {
-              r = Math.max(r, REST_RADIUS + (MAX_RADIUS - REST_RADIUS) * 0.55 * k);
-              a = Math.max(a, REST_ALPHA + (1 - REST_ALPHA) * 0.7 * k);
+              const n = 0.5 + 0.5 * Math.sin(x * 0.09 + hash(x, y) * 6.283);
+              s = Math.max(s, 0.55 * k * (1 - STEM_VARIATION * 0.5 * (1 - n)));
+              a = Math.max(a, 0.7 * k);
             }
           }
 
-          if (r === REST_RADIUS && a === REST_ALPHA && px === x && py === y) {
-            ctx.moveTo(px + r, py);
-            ctx.arc(px, py, r, 0, Math.PI * 2);
-          } else {
-            lit.push({ x: px, y: py, r, a, c });
-          }
+          const h = s * half;
+          if (h < MIN_STEM_HALF || a < 0.01) continue;
+          // Snap x to the device pixel centre so a 1px stem stays crisp.
+          const sx = (Math.floor(x * dpr) + 0.5) / dpr;
+          ctx.strokeStyle = `rgba(${c ?? color}, ${Math.min(1, a * Math.min(1, h / 3))})`;
+          ctx.beginPath();
+          ctx.moveTo(sx, y - h);
+          ctx.lineTo(sx, y + h);
+          ctx.stroke();
         }
       }
-      ctx.fill();
 
-      for (const dot of lit) {
-        ctx.fillStyle = `rgba(${dot.c ?? color}, ${dot.a})`;
+      if (blobOn) {
+        const head = lobes[0];
+        const fade = eased * (0.35 + 0.65 * ampE) * (1 - Math.min(1, swell / SWELL_MAX) * 0.35);
+        ctx.save();
+        ctx.lineWidth = 1;
+        ctx.setLineDash(RING_DASH);
+        ctx.strokeStyle = `rgba(${SIGNAL.join(", ")}, ${RING_ALPHA * fade})`;
         ctx.beginPath();
-        ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, fieldR * LOBES[0].r * RING_RADIUS, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = `rgba(${SIGNAL.join(", ")}, ${0.9 * eased})`;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2, 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -378,6 +326,10 @@ export function DotField() {
         } else if (presence > 0) {
           presence = Math.max(0, presence - dt / fadeOutMs);
         }
+
+        const moving = pointer !== null && now - lastMove < IDLE_MS;
+        if (moving) amp = Math.min(1, amp + dt / AMP_IN_MS);
+        else if (amp > 0) amp = Math.max(0, amp - dt / SETTLE_MS);
 
         if (presence > 0 || pointer) {
           const sub = dt > 20 ? 2 : 1;
@@ -435,6 +387,7 @@ export function DotField() {
     const enter = (next: Pointer) => {
       const wasIdle = pointer === null && presence < 0.001;
       pointer = next;
+      lastMove = performance.now();
       target = { x: next.x, y: next.y };
       if (wasIdle) {
         for (const l of lobes) {
@@ -484,6 +437,7 @@ export function DotField() {
       if (reduced) {
         pointer = null;
         presence = 0;
+        amp = 0;
         ripples.length = 0;
       }
       draw(performance.now());

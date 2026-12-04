@@ -11,7 +11,7 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "inline-flex items-center justify-center rounded-[4px] px-7 py-4 t-nav whitespace-nowrap cursor-pointer transition-[opacity,background-color,color] duration-150 select-none";
+  "inline-flex items-center justify-center rounded-full px-6 py-[13px] t-nav whitespace-nowrap cursor-pointer transition-[opacity,background-color,color] duration-150 select-none";
 
 type CommonProps = {
   variant?: Variant;
@@ -29,7 +29,7 @@ export function ButtonLink({
   ...rest
 }: CommonProps & Omit<ComponentProps<typeof Link>, "className" | "children">) {
   const isExternal = typeof href === "string" && /^(https?:|mailto:)|\.pdf$/i.test(href);
-  const cls = `${base} ${variants[variant]} ${compact ? "!px-5 !py-[10px]" : ""} ${className}`;
+  const cls = `${base} ${variants[variant]} ${compact ? "!px-4 !py-[9px] !text-[13px] !leading-4" : ""} ${className}`;
   if (isExternal) {
     return (
       <a href={href as string} className={cls} {...(rest as object)}>
