@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { IndexHeader } from "@/components/IndexHeader";
 import { ProjectBrowser } from "@/components/ProjectBrowser";
-import { PROJECTS } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Product Design",
@@ -13,7 +12,6 @@ export default function ProductDesignPage() {
     <>
       <IndexHeader
         tight
-        label={`Product design · ${String(PROJECTS.length).padStart(2, "0")}`}
         title="Product design, from research to release."
         sub="Enterprise tools, websites, and mobile concepts. Selected case studies, in reverse chronological order."
       />
