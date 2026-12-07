@@ -1,6 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/content";
-import { Placeholder } from "./ui";
 
 export function ProjectCard({
   project,
@@ -11,17 +11,25 @@ export function ProjectCard({
 }) {
   return (
     <article className="group relative flex flex-col gap-[18px]">
-      <div className="overflow-hidden rounded-[4px]">
-        <Placeholder
-          label="Project cover"
-          className={`w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+      <div className="overflow-hidden rounded-[4px] border border-line bg-placeholder">
+        <Image
+          src={project.cover.src}
+          alt={project.cover.alt}
+          width={project.cover.width}
+          height={project.cover.height}
+          quality={project.cover.animated ? undefined : 90}
+          unoptimized={project.cover.animated}
+          sizes={
             size === "large"
-              ? "aspect-[4/3] md:aspect-[736/480]"
-              : "aspect-[4/3] md:aspect-[519/650]"
+              ? "(min-width: 1440px) 736px, (min-width: 768px) 50vw, calc(100vw - 40px)"
+              : "(min-width: 1440px) 520px, (min-width: 768px) 40vw, calc(100vw - 40px)"
+          }
+          className={`w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+            size === "large" ? "aspect-[4/3] md:aspect-[736/480]" : "aspect-[4/3] md:aspect-[519/650]"
           }`}
         />
       </div>
-      <p className="t-label text-ink-3">{project.tags}</p>
+      <p className="t-label text-ink-3">{project.category}</p>
       <h3 className="t-h3">
         <Link
           href={`/product-design/${project.slug}`}
@@ -31,7 +39,7 @@ export function ProjectCard({
         </Link>
       </h3>
       <p className="t-body text-ink-2">{project.description}</p>
-      <p className="t-small text-ink-3">{project.meta}</p>
+      {project.meta ? <p className="t-small text-ink-3">{project.meta}</p> : null}
     </article>
   );
 }
