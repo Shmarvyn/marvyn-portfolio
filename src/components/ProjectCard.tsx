@@ -2,13 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/lib/content";
 
-export function ProjectCard({
-  project,
-  size,
-}: {
-  project: Project;
-  size: "large" | "small";
-}) {
+export function ProjectCard({ project }: { project: Project }) {
   return (
     <article className="group relative flex flex-col gap-[18px]">
       <div className="overflow-hidden rounded-[4px] border border-line bg-placeholder">
@@ -19,14 +13,8 @@ export function ProjectCard({
           height={project.cover.height}
           quality={project.cover.animated ? undefined : 90}
           unoptimized={project.cover.animated}
-          sizes={
-            size === "large"
-              ? "(min-width: 1440px) 736px, (min-width: 768px) 50vw, calc(100vw - 40px)"
-              : "(min-width: 1440px) 520px, (min-width: 768px) 40vw, calc(100vw - 40px)"
-          }
-          className={`w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
-            size === "large" ? "aspect-[4/3] md:aspect-[736/480]" : "aspect-[4/3] md:aspect-[519/650]"
-          }`}
+          sizes="(min-width: 1440px) 628px, (min-width: 768px) calc(50vw - 100px), calc(100vw - 40px)"
+          className="aspect-video w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
         />
       </div>
       <p className="t-label text-ink-3">{project.category}</p>
