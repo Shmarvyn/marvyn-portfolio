@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { CaseStudyBlocks } from "@/components/CaseStudyView";
+import { SESSION_COOKIE, isValidSession } from "@/lib/auth";
 import { getCaseStudy } from "@/lib/case-studies";
 import { PROJECTS, getNextProject, getProject } from "@/lib/content";
 
 type Params = { slug: string };
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams(): Params[] {
   return PROJECTS.map((project) => ({ slug: project.slug }));
@@ -35,17 +39,25 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   if (!project || !study) notFound();
 
   const next = getNextProject(project.slug);
+  const unlocked = await isValidSession((await cookies()).get(SESSION_COOKIE)?.value);
 
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
       <header className="page-x flex flex-col gap-8 pt-[calc(var(--nav-h)+40px)] md:gap-10 md:pt-[calc(var(--nav-h)+64px)]">
-        <nav aria-label="Breadcrumb" className="t-small text-ink-2">
-          <Link href="/product-design" className="underline-offset-4 hover:underline">
-            ← Product Design
-          </Link>
-          <span aria-hidden> / </span>
-          <span aria-current="page">{project.title}</span>
-        </nav>
+        <div className="flex items-baseline justify-between gap-4">
+          <nav aria-label="Breadcrumb" className="t-small text-ink-2">
+            <Link href="/product-design" className="underline-offset-4 hover:underline">
+              ← Product Design
+            </Link>
+            <span aria-hidden> / </span>
+            <span aria-current="page">{project.title}</span>
+          </nav>
+          {unlocked ? (
+            <Link href={`/product-design/${project.slug}/edit`} className="t-label shrink-0 text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+              Edit
+            </Link>
+          ) : null}
+        </div>
         <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
         {study.lede ? (
           <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>

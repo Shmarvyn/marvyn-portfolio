@@ -68,6 +68,28 @@ function sideBySide(images: StudyImage[]) {
   return images.length !== 3 && images.every((image) => image.width <= 1800 && image.height <= 1400);
 }
 
+function placedHalf(block: StudyBlock) {
+  return block.layout === "columns" && block.type !== "grid";
+}
+
+function groupBlocks(blocks: StudyBlock[]) {
+  const rows: { block: StudyBlock; index: number }[][] = [];
+  blocks.forEach((block, index) => {
+    const last = rows[rows.length - 1];
+    if (
+      placedHalf(block) &&
+      last &&
+      last.every((item) => placedHalf(item.block)) &&
+      last.length < 2
+    ) {
+      last.push({ block, index });
+    } else {
+      rows.push([{ block, index }]);
+    }
+  });
+  return rows;
+}
+
 function studyImages(blocks: StudyBlock[]) {
   const images: StudyImage[] = [];
   const starts: number[] = [];
@@ -128,7 +150,18 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
     >
       {hasNav ? <StudyNav sections={sections} /> : null}
       <div className={`flex min-w-0 flex-col gap-8 md:gap-12 ${hasNav ? "md:col-start-1 md:row-start-1" : ""}`}>
-      {blocks.map((block, index) => {
+      {groupBlocks(blocks).map((row) => {
+        const half = placedHalf(row[0].block);
+        return (
+          <div
+            key={row.map((item) => item.index).join("-")}
+            className={
+              half
+                ? "grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-[var(--gutter)]"
+                : "contents"
+            }
+          >
+            {row.map(({ block, index }) => {
         const key = `${block.type}-${index}`;
         if (block.type === "meta") {
           return (
@@ -226,7 +259,12 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           );
         }
         if (block.type === "grid") {
-          const columns = sideBySide(block.images);
+          const columns =
+            block.layout === "columns"
+              ? true
+              : block.layout === "full"
+                ? false
+                : sideBySide(block.images);
           const sizes = columns
             ? `(min-width: 768px) calc((${hasNav ? `min(100vw, 1920px) - 2 * clamp(32px, 5.556vw, 80px) - ${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px)` : "min(100vw, 1920px) - 160px"} - 24px) / 2), calc(100vw - 40px)`
             : column;
@@ -273,6 +311,9 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
             />
+          </div>
+        );
+            })}
           </div>
         );
       })}

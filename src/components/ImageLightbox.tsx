@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
-import type { StudyImage } from "@/lib/case-studies";
+import type { StudyImage } from "@/lib/case-study-types";
 
 function visibleButtons(dialog: HTMLElement) {
   return [...dialog.querySelectorAll<HTMLButtonElement>("button")].filter(
