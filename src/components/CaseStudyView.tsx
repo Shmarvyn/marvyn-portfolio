@@ -1,5 +1,9 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { StudyBlock, StudyImage } from "@/lib/case-studies";
+import { ImageLightbox } from "./ImageLightbox";
 import { Stat } from "./ui";
 
 const COLUMN =
@@ -40,17 +44,19 @@ function Figure({
   caption,
   sizes,
   preload = false,
+  onOpen,
 }: {
   image: StudyImage;
   label?: string;
   caption?: string;
   sizes: string;
   preload?: boolean;
+  onOpen: () => void;
 }) {
   return (
     <figure className={`flex flex-col gap-3 ${frameClass(image)}`}>
       {label ? <p className="t-label text-ink-3">{label}</p> : null}
-      <StudyImageView image={image} sizes={sizes} preload={preload} />
+      <ZoomableImage image={image} sizes={sizes} preload={preload} onOpen={onOpen} />
       {caption ? <figcaption className="t-small text-center text-ink-3">{caption}</figcaption> : null}
     </figure>
   );
@@ -60,7 +66,50 @@ function sideBySide(images: StudyImage[]) {
   return images.length !== 3 && images.every((image) => image.width <= 1800 && image.height <= 1400);
 }
 
+function studyImages(blocks: StudyBlock[]) {
+  const images: StudyImage[] = [];
+  const starts: number[] = [];
+  for (const block of blocks) {
+    starts.push(images.length);
+    if (block.type === "image") images.push(block.image);
+    else if (block.type === "grid") images.push(...block.images);
+    else if (block.type === "tiles") images.push(...block.items.map((item) => item.image));
+  }
+  return { images, starts };
+}
+
+function ZoomableImage({
+  image,
+  sizes,
+  preload = false,
+  onOpen,
+}: {
+  image: StudyImage;
+  sizes: string;
+  preload?: boolean;
+  onOpen: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-haspopup="dialog"
+      aria-label={`Enlarge: ${image.alt}`}
+      className="block w-full max-w-full cursor-zoom-in text-left"
+    >
+      <StudyImageView image={image} sizes={sizes} preload={preload} />
+    </button>
+  );
+}
+
 export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
+  const { images, starts } = studyImages(blocks);
+  const signature = images.map((image) => image.src).join("\0");
+  const [open, setOpen] = useState<{ signature: string; index: number | null }>({
+    signature: "",
+    index: null,
+  });
+  const openIndex = open.signature === signature ? open.index : null;
   const firstVisual = blocks.findIndex((block) => block.type === "image" || block.type === "grid");
 
   return (
@@ -154,6 +203,7 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               caption={block.caption}
               sizes={COLUMN}
               preload={index === firstVisual}
+              onOpen={() => setOpen({ signature, index: starts[index] })}
             />
           );
         }
@@ -165,11 +215,12 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           return (
             <ul key={key} className={`grid gap-4 md:gap-6 ${columns ? "md:grid-cols-2" : ""}`}>
               {block.images.map((image, imageIndex) => (
-                <li key={image.src} className={frameClass(image)}>
-                  <StudyImageView
+                <li key={`${image.src}-${imageIndex}`} className={frameClass(image)}>
+                  <ZoomableImage
                     image={image}
                     sizes={sizes}
                     preload={index === firstVisual && imageIndex === 0}
+                    onOpen={() => setOpen({ signature, index: starts[index] + imageIndex })}
                   />
                 </li>
               ))}
@@ -179,11 +230,12 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
         if (block.type === "tiles") {
           return (
             <ul key={key} className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-              {block.items.map((item) => (
+              {block.items.map((item, itemIndex) => (
                 <li key={item.label} className="flex flex-col items-start gap-4">
-                  <StudyImageView
+                  <ZoomableImage
                     image={item.image}
                     sizes="180px"
+                    onOpen={() => setOpen({ signature, index: starts[index] + itemIndex })}
                   />
                   <p className="t-label text-ink-3">{item.label}</p>
                 </li>
@@ -206,6 +258,14 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           </div>
         );
       })}
+      {openIndex !== null ? (
+        <ImageLightbox
+          images={images}
+          index={openIndex}
+          onIndex={(index) => setOpen({ signature, index })}
+          onClose={() => setOpen({ signature, index: null })}
+        />
+      ) : null}
     </div>
   );
 }
