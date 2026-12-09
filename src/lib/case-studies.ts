@@ -66,7 +66,7 @@ function uniqueSectionId(text: string, seen: Map<string, number>) {
 }
 
 export const CASE_STUDIES: CaseStudy[] = [
-  {
+    {
     "slug": "nike-development-hub",
     "title": "Nike Development Hub",
     "blocks": [
@@ -98,32 +98,6 @@ export const CASE_STUDIES: CaseStudy[] = [
           {
             "label": "TOOLS",
             "value": "Figma, Miro, Cursor"
-          }
-        ]
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "Impact Metrics"
-      },
-      {
-        "type": "metrics",
-        "items": [
-          {
-            "number": "13,000+",
-            "label": "Enterprise Users"
-          },
-          {
-            "number": "66%+",
-            "label": "NPS Score Increase"
-          },
-          {
-            "number": "8x Faster",
-            "label": "Time spent"
-          },
-          {
-            "number": "Millions+",
-            "label": "Saved in costs"
           }
         ]
       },
@@ -169,160 +143,14 @@ export const CASE_STUDIES: CaseStudy[] = [
         ]
       },
       {
-        "type": "grid",
-        "images": [
-          {
-            "src": "/images/product-design/nike-development-hub/02.webp",
-            "width": 672,
-            "height": 727,
-            "alt": "Screenshot of a Nike bill of materials for a Dunk Low Retro, listing upper parts, materials, and color codes.",
-            "animated": false
-          },
-          {
-            "src": "/images/product-design/nike-development-hub/03.webp",
-            "width": 343,
-            "height": 540,
-            "alt": "A person lying on the floor beside a printed spreadsheet longer than they are, hands covering their face.",
-            "animated": false
-          },
-          {
-            "src": "/images/product-design/nike-development-hub/04.webp",
-            "width": 1406,
-            "height": 486,
-            "alt": "A material-cost spreadsheet annotated with quotes from a footwear tech developer about overwhelming data, unclear steps, and too many files.",
-            "animated": false
-          },
-          {
-            "src": "/images/product-design/nike-development-hub/05.webp",
-            "width": 452,
-            "height": 214,
-            "alt": "Diagram linking a Nike Dunk to five inputs: materials, color, last, part, and tool.",
-            "animated": false
-          }
-        ]
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "Research & discovery"
-      },
-      {
-        "type": "paragraph",
-        "text": "I ran interviews, watched workflow demos, and reviewed screen recordings with Footwear Tech Developers and adjacent partners."
-      },
-      {
-        "type": "paragraph",
-        "text": "What we heard"
-      },
-      {
-        "type": "quote",
-        "text": "“I need the full costing picture (materials and labor) without rebuilding it every time.”"
-      },
-      {
-        "type": "paragraph",
-        "text": "What we learned"
-      },
-      {
-        "type": "paragraph",
-        "text": "The job isn’t entering cost data. It’s influencing a cost/value decision before the next gate."
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "User Persona"
-      },
-      {
         "type": "image",
         "image": {
-          "src": "/images/product-design/nike-development-hub/06.webp",
-          "width": 156,
-          "height": 156,
-          "alt": "Illustrated portrait of Taylor, the footwear tech developer persona.",
+          "src": "/images/product-design/nike-development-hub/context.webp",
+          "width": 1920,
+          "height": 1080,
+          "alt": "Research collage of a Nike bill of materials, a shoe diagram for materials, color, last, part, and tool, a long spreadsheet, and quotes about tracking files, unclear steps, and sharing a narrative.",
           "animated": false
         }
-      },
-      {
-        "type": "heading",
-        "level": 2,
-        "text": "Taylor"
-      },
-      {
-        "type": "paragraph",
-        "text": "WHQ FOOTWEAR TECH DEVELOPER",
-        "kicker": true
-      },
-      {
-        "type": "paragraph",
-        "text": "Location",
-        "kicker": true
-      },
-      {
-        "type": "paragraph",
-        "text": "World Headquarters"
-      },
-      {
-        "type": "paragraph",
-        "text": "Role",
-        "kicker": true
-      },
-      {
-        "type": "paragraph",
-        "text": "Footwear Tech Developer"
-      },
-      {
-        "type": "paragraph",
-        "text": "Tools",
-        "kicker": true
-      },
-      {
-        "type": "paragraph",
-        "text": "Adobe PDF, PCX, PCM, Excel, Outlook, Powerpoint"
-      },
-      {
-        "type": "paragraph",
-        "text": "Collaborators",
-        "kicker": true
-      },
-      {
-        "type": "paragraph",
-        "text": "Footwear designers, PCC counterparts, Category teammates"
-      },
-      {
-        "type": "list",
-        "items": [
-          "Ensures the FW product is hitting the brief according to what marketing and design have defined",
-          "Communicates to the product team the cost drivers and inform/influence product teams for any necessary cost value trade-offs",
-          "Delivers maximum product value to the consumer ensuring every penny spent is deliberate"
-        ]
-      },
-      {
-        "type": "paragraph",
-        "text": "What's working",
-        "kicker": true
-      },
-      {
-        "type": "list",
-        "items": [
-          "Great teammates.",
-          "Macros are fantastic in the CBD to find things quickly",
-          "The CBD's excel version is you can customize the sheet to look at the most relevant information."
-        ]
-      },
-      {
-        "type": "paragraph",
-        "text": "What's NOT working",
-        "kicker": true
-      },
-      {
-        "type": "list",
-        "items": [
-          "Unable to provide the complete costing picture of material and labor.",
-          "Frustrated by the overwhelming amount of data that don't need",
-          "Need to be proactive versus reactive with product costs.",
-          "Getting the Previous CBD is not possible, so it is hard to make a comparison with the old ones",
-          "After CDA, now its only me (costing), instead of collaborating with someone else (costing engineers)",
-          "It is hard to make updates on one material price and seeing the change"
-        ]
       },
       {
         "type": "heading",
@@ -392,11 +220,55 @@ export const CASE_STUDIES: CaseStudy[] = [
       {
         "type": "heading",
         "level": 2,
+        "text": "Research & discovery"
+      },
+      {
+        "type": "paragraph",
+        "text": "I ran interviews, watched workflow demos, and reviewed screen recordings with Footwear Tech Developers and adjacent partners."
+      },
+      {
+        "type": "paragraph",
+        "text": "What we heard"
+      },
+      {
+        "type": "quote",
+        "text": "“I need the full costing picture (materials and labor) without rebuilding it every time.”"
+      },
+      {
+        "type": "paragraph",
+        "text": "What we learned"
+      },
+      {
+        "type": "paragraph",
+        "text": "The job isn’t entering cost data. It’s influencing a cost/value decision before the next gate."
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "User Persona"
+      },
+      {
+        "type": "paragraph",
+        "text": "A user persona was created as a result of multiple user interviews to empathize and help drive design decisions."
+      },
+      {
+        "type": "image",
+        "image": {
+          "src": "/images/product-design/nike-development-hub/user-persona.webp",
+          "width": 1264,
+          "height": 1062,
+          "alt": "Persona card for Jackson, a WHQ Footwear Tech Developer, with location, role, tools, collaborators, and what is working and not working.",
+          "animated": false
+        }
+      },
+      {
+        "type": "heading",
+        "level": 2,
         "text": "User flow"
       },
       {
         "type": "paragraph",
-        "text": "A simplified Tech Dev path - from assigned product to a shareable, gate-ready decision."
+        "text": "A simplified Tech Dev path from assigned product to a shareable, gate-ready decision."
       },
       {
         "type": "image",
@@ -530,8 +402,7 @@ export const CASE_STUDIES: CaseStudy[] = [
         "text": "Result"
       },
       {
-        "type": "heading",
-        "level": 2,
+        "type": "paragraph",
         "text": "A modern, centralized platform that speeds collaboration and enables faster, data-driven decision-making."
       },
       {
@@ -566,6 +437,32 @@ export const CASE_STUDIES: CaseStudy[] = [
               "animated": false
             },
             "label": "IN-TOOL COLLABORATION"
+          }
+        ]
+      },
+      {
+        "type": "heading",
+        "level": 2,
+        "text": "Impact Metrics"
+      },
+      {
+        "type": "metrics",
+        "items": [
+          {
+            "number": "13,000+",
+            "label": "Enterprise Users"
+          },
+          {
+            "number": "66%+",
+            "label": "NPS Score Increase"
+          },
+          {
+            "number": "8x Faster",
+            "label": "Time spent"
+          },
+          {
+            "number": "Millions+",
+            "label": "Saved in costs"
           }
         ]
       },
