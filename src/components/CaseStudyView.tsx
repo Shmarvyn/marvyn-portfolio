@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState, type CSSProperties } from "react";
-import { caseStudySections, type StudyBlock, type StudyImage } from "@/lib/case-studies";
+import { caseStudySections, type StudyBlock, type StudyImage } from "@/lib/case-study-types";
 import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
 import { Stat } from "./ui";

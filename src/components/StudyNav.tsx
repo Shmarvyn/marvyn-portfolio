@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import type { StudySection } from "@/lib/case-studies";
+import type { StudySection } from "@/lib/case-study-types";
 
 /** In-page nav width. Kept inside the usual 200–240px range. */
 export const STUDY_NAV_WIDTH = 220;
