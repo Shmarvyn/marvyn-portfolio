@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import type { StudyBlock, StudyImage } from "@/lib/case-studies";
+import { useMemo, useState, type CSSProperties } from "react";
+import { caseStudySections, type StudyBlock, type StudyImage } from "@/lib/case-studies";
 import { ImageLightbox } from "./ImageLightbox";
+import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
 import { Stat } from "./ui";
 
-const COLUMN =
+const FULL_COLUMN =
   "(min-width: 1440px) 1280px, (min-width: 768px) calc(100vw - 160px), calc(100vw - 40px)";
+const NARROW_COLUMN = `(min-width: 768px) calc(min(100vw, 1920px) - 2 * clamp(32px, 5.556vw, 80px) - ${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px)), calc(100vw - 40px)`;
 
 function frameClass(image: StudyImage) {
   return image.width < 480 ? "mx-auto w-fit max-w-full" : "w-full";
@@ -104,6 +106,7 @@ function ZoomableImage({
 
 export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
   const { images, starts } = studyImages(blocks);
+  const { sections, headingIds } = useMemo(() => caseStudySections(blocks), [blocks]);
   const signature = images.map((image) => image.src).join("\0");
   const [open, setOpen] = useState<{ signature: string; index: number | null }>({
     signature: "",
@@ -111,9 +114,20 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
   });
   const openIndex = open.signature === signature ? open.index : null;
   const firstVisual = blocks.findIndex((block) => block.type === "image" || block.type === "grid");
+  const hasNav = sections.length > 0;
+  const column = hasNav ? NARROW_COLUMN : FULL_COLUMN;
 
   return (
-    <div className="page-x flex flex-col gap-8 md:gap-12">
+    <div
+      style={{ "--study-nav": `${STUDY_NAV_WIDTH}px` } as CSSProperties}
+      className={
+        hasNav
+          ? "page-x grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_var(--study-nav)] md:items-start md:gap-x-[var(--gutter)] md:gap-y-0"
+          : "page-x flex flex-col gap-8 md:gap-12"
+      }
+    >
+      {hasNav ? <StudyNav sections={sections} /> : null}
+      <div className={`flex min-w-0 flex-col gap-8 md:gap-12 ${hasNav ? "md:col-start-1 md:row-start-1" : ""}`}>
       {blocks.map((block, index) => {
         const key = `${block.type}-${index}`;
         if (block.type === "meta") {
@@ -147,7 +161,11 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           const long = block.text.length > 90;
           if (block.level === 2) {
             return (
-              <h2 key={key} className={long ? "t-h3 max-w-[40rem]" : "t-h2 max-w-[40rem]"}>
+              <h2
+                key={key}
+                id={headingIds[index] ?? undefined}
+                className={long ? "t-h3 max-w-[40rem]" : "t-h2 max-w-[40rem]"}
+              >
                 {block.text}
               </h2>
             );
@@ -201,7 +219,7 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               image={block.image}
               label={block.label}
               caption={block.caption}
-              sizes={COLUMN}
+              sizes={column}
               preload={index === firstVisual}
               onOpen={() => setOpen({ signature, index: starts[index] })}
             />
@@ -210,8 +228,8 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
         if (block.type === "grid") {
           const columns = sideBySide(block.images);
           const sizes = columns
-            ? "(min-width: 1440px) 628px, (min-width: 768px) calc((100vw - 184px) / 2), calc(100vw - 40px)"
-            : COLUMN;
+            ? `(min-width: 768px) calc((${hasNav ? `min(100vw, 1920px) - 2 * clamp(32px, 5.556vw, 80px) - ${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px)` : "min(100vw, 1920px) - 160px"} - 24px) / 2), calc(100vw - 40px)`
+            : column;
           return (
             <ul key={key} className={`grid gap-4 md:gap-6 ${columns ? "md:grid-cols-2" : ""}`}>
               {block.images.map((image, imageIndex) => (
@@ -258,6 +276,7 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           </div>
         );
       })}
+      </div>
       {openIndex !== null ? (
         <ImageLightbox
           images={images}
