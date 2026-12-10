@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { IndexHeader } from "@/components/IndexHeader";
 import { ProjectBrowser } from "@/components/ProjectBrowser";
 
 export const metadata: Metadata = {
@@ -10,11 +9,13 @@ export const metadata: Metadata = {
 export default function ProductDesignPage() {
   return (
     <>
-      <IndexHeader
-        tight
-        title="Product design, from research to release."
-        sub="Enterprise tools, websites, and mobile concepts. Selected case studies, in reverse chronological order."
-      />
+      <header className="page-x flex flex-col items-start gap-6 pt-[calc(var(--nav-h)+56px)] pb-8 md:gap-8 md:pt-[calc(var(--nav-h)+112px)] md:pb-12">
+        <h1 className="t-h1">Product design, from research to release.</h1>
+        <p className="t-body max-w-[40rem] text-ink-2 md:t-lead">
+          Enterprise tools, websites, and mobile concepts. Selected case studies, in reverse
+          chronological order.
+        </p>
+      </header>
       <ProjectBrowser />
     </>
   );

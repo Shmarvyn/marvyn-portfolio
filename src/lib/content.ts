@@ -19,98 +19,127 @@ export const STATS = [
   { number: "13,000+", label: "Users directly impacted" },
 ] as const;
 
-export type ProjectCategory = "Enterprise" | "Website" | "Mobile";
+export type ProjectCategory = "Product Design" | "UX Research" | "Web Design";
+
+export type ProjectCover = {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  animated?: boolean;
+};
 
 export type Project = {
   slug: string;
+  /** Title on the work index. Case study pages use their own headline. */
   title: string;
-  tags: string;
   category: ProjectCategory;
   description: string;
+  /** Role and timeline, when the source page lists them. */
   meta: string;
-  role: string;
-  timeline: string;
+  cover: ProjectCover;
 };
 
-export const PROJECT_CATEGORIES: ProjectCategory[] = ["Enterprise", "Website", "Mobile"];
+export const PROJECT_CATEGORIES: ProjectCategory[] = ["Product Design", "UX Research", "Web Design"];
 
 export const PROJECTS: Project[] = [
   {
     slug: "nike-development-hub",
-    title: "Nike Development Hub",
-    tags: "ENTERPRISE · WEB APP",
-    category: "Enterprise",
+    title: "Nike Dev Hub",
+    category: "Product Design",
     description:
       "Rebuilding a 30+ year product-development workflow into one platform, cutting task time by nearly 90% for Tech Developers across Nike.",
-    meta: "Senior Product Designer · 2024–2025",
-    role: "Senior Product Designer",
-    timeline: "2 Years (2024–2025)",
+    meta: "Senior Product Designer · 2 Years (2024-2025)",
+    cover: {
+      src: "/images/product-design/nike-development-hub/cover.webp",
+      width: 1920,
+      height: 1281,
+      alt: "Exploded view of a green, red, and gold Nike shoe and its components, the Development Hub cover.",
+    },
   },
   {
     slug: "nike-color-hub",
-    title: "Nike Color Hub",
-    tags: "ENTERPRISE · DESIGN SYSTEM TOOL",
-    category: "Enterprise",
+    title: "Nike ColorHUB",
+    category: "Product Design",
     description:
-      "An intuitive color library inside Nike’s Digital Creation Ecosystem to access, find, use, and manage Nike Colors and Palettes.",
-    meta: "Senior Product Designer · 2022–2024",
-    role: "Senior Product Designer",
-    timeline: "2 Years (2022–2024)",
+      "The Nike ColorHUB is an intuitive color library experience integrated into the Digital Creation Ecosystem that enables designers and developers to access, find, use, and manage Nike Colors and Nike Color Palettes.",
+    meta: "Senior Product Designer · 2 Years (2022-2024)",
+    cover: {
+      src: "/images/product-design/nike-color-hub/cover.webp",
+      width: 1600,
+      height: 900,
+      alt: "Desktop monitor showing the Nike Color Library grid of named color swatches, the Color Hub cover.",
+    },
   },
   {
     slug: "nike-bill-of-materials",
-    title: "Nike Bill of Materials",
-    tags: "ENTERPRISE · APPAREL",
-    category: "Enterprise",
-    description:
-      "A case study focused on the apparel side of physical product development: balancing material quality with strict cost targets.",
+    title: "Nike Apparel Bill of Materials",
+    category: "UX Research",
+    description: "A case-study focused on the apparel side of physical product development.",
     meta: "Senior Product Designer · 2 months",
-    role: "Senior Product Designer",
-    timeline: "2 months",
+    cover: {
+      src: "/images/product-design/nike-bill-of-materials/cover.webp",
+      width: 800,
+      height: 450,
+      alt: "Animated preview of an apparel tech pack on a desktop monitor, with sample-request status moving through accepted, in progress, shipped, and received.",
+      animated: true,
+    },
   },
   {
     slug: "orange-tours",
-    title: "Orange Tours — Website Overhaul",
-    tags: "WEBSITE · BOOKING",
-    category: "Website",
+    title: "Orange Tours",
+    category: "Web Design",
     description:
-      "A website that helps adventurers find their trip: one digital front door for three heritage river brands.",
+      "Three heritage river brands needed one digital front door. I designed the information architecture, wireframed the booking paths, and crafted high-fidelity pages that make booking a river trip feel clear, whether you start by river or by activity.",
     meta: "Senior Web Designer · 10 weeks",
-    role: "Senior Web Designer",
-    timeline: "10 weeks",
+    cover: {
+      src: "/images/product-design/orange-tours/cover.webp",
+      width: 1600,
+      height: 900,
+      alt: "Desktop monitor showing the Orange Tours homepage: a raft in whitewater and the headline River adventures in Oregon and Idaho.",
+    },
   },
   {
     slug: "quality-chain-corp",
-    title: "Quality Chain Corporation",
-    tags: "WEBSITE · B2B + D2C",
-    category: "Website",
+    title: "Quality Chain Corp",
+    category: "Web Design",
     description:
-      "Website refresh and optimization for a nation-wide tire chain manufacturer, including a rethink of the “Find Your Chain” tool.",
+      "Quality Chain Corp. is a popular nation-wide manufacturer of tire chains. They are primarily B2B but offer direct-to-consumers as well.",
     meta: "UX/UI Designer · 6 weeks",
-    role: "UX/UI Designer",
-    timeline: "6 weeks",
+    cover: {
+      src: "/images/product-design/quality-chain-corp/cover.webp",
+      width: 800,
+      height: 450,
+      alt: "Animated preview of the Quality Chain homepage on a desktop monitor, opening on the Chain Finder over a mountain photograph.",
+      animated: true,
+    },
   },
   {
     slug: "checkout",
-    title: "CheckOut — Shop & Go",
-    tags: "MOBILE · CONCEPT",
-    category: "Mobile",
+    title: "Checkout & Go",
+    category: "Product Design",
     description:
-      "A scan-and-pay system that lets shoppers skip the checkout line and pay with a digital wallet.",
-    meta: "UX/UI Designer · Concept",
-    role: "UX/UI Designer",
-    timeline: "Concept",
+      "Customers can walk into a store, scan an item’s barcode using the camera on their phone, add the item to their cart, and simply check out using a digital wallet.",
+    meta: "",
+    cover: {
+      src: "/images/product-design/checkout/cover.webp",
+      width: 1917,
+      height: 868,
+      alt: "Two phones showing the CheckOut splash logo and a scanner pointed at a barcode on bananas.",
+    },
   },
   {
     slug: "klaver-mobile-banking",
     title: "Klaver Mobile Banking",
-    tags: "MOBILE · FINTECH",
-    category: "Mobile",
-    description:
-      "A mobile banking concept for a new German bank built for millennials, young professionals, and worldwide currencies.",
-    meta: "UX/UI Designer · Concept",
-    role: "UX/UI Designer",
-    timeline: "Concept",
+    category: "Product Design",
+    description: "Klaver is a new German bank that wants to break through the frontiers of online banking.",
+    meta: "",
+    cover: {
+      src: "/images/product-design/klaver-mobile-banking/cover.webp",
+      width: 1600,
+      height: 900,
+      alt: "Purple Klaver Visa card with a teal pattern, stacked on an orange background.",
+    },
   },
 ];
 
@@ -122,88 +151,6 @@ export function getNextProject(slug: string): Project {
   const i = PROJECTS.findIndex((p) => p.slug === slug);
   return PROJECTS[(i + 1) % PROJECTS.length];
 }
-
-export type CaseStudyDetail = {
-  scope: string[];
-  team: string;
-  tools: string;
-  metrics: { number: string; label: string }[];
-  overviewLead: string;
-  overviewBody: string;
-  challengeLead: string;
-  challengeIntro: string;
-  challengePoints: string[];
-  outcomes: string;
-};
-
-const DEV_HUB_DETAIL: CaseStudyDetail = {
-  scope: ["Enterprise", "Web app", "Internal tool"],
-  team: "1 Designer, 1 PM, 8 engineers",
-  tools: "Figma, Miro, Cursor",
-  metrics: [
-    { number: "13,000+", label: "Enterprise users" },
-    { number: "66%+", label: "NPS score increase" },
-    { number: "8x", label: "Faster time spent" },
-    { number: "Millions+", label: "Saved in costs" },
-  ],
-  overviewLead:
-    "Nike’s footwear development still depended on legacy tools that hadn’t meaningfully changed in decades.",
-  overviewBody:
-    "Costing lived in Excel. Status lived in email. Version history lived nowhere reliable. Development Hub was designed to give Footwear Tech Developers a single place to see assigned products, review cost drivers, explore scenarios, and share decisions, without hopping across disconnected systems.",
-  challengeLead:
-    "An outdated, manual product-development process across disconnected tools created data inconsistency, weak version control, and integrity risk.",
-  challengeIntro: "What that looked like day to day:",
-  challengePoints: [
-    "Tech Devs couldn’t get a complete material + labor cost picture in one surface",
-    "Previous CBDs were hard or impossible to retrieve for comparison",
-  ],
-  outcomes:
-    "Placeholder: summarize the measurable outcomes (13,000+ enterprise users, nearly 90% faster task time) and what I would do differently next time.",
-};
-
-export function getCaseStudyDetail(project: Project): CaseStudyDetail {
-  if (project.slug === "nike-development-hub") return DEV_HUB_DETAIL;
-  return {
-    scope: project.tags.split(" · ").map((t) => t.charAt(0) + t.slice(1).toLowerCase()),
-    team: "Placeholder: team size and roles",
-    tools: "Figma, Miro",
-    metrics: [
-      { number: "00", label: "Placeholder metric" },
-      { number: "00%", label: "Placeholder metric" },
-      { number: "0x", label: "Placeholder metric" },
-      { number: "00+", label: "Placeholder metric" },
-    ],
-    overviewLead: project.description,
-    overviewBody:
-      "Placeholder: describe the context, the people this was for, and what the project set out to change.",
-    challengeLead: "Placeholder: state the core problem in one or two sentences.",
-    challengeIntro: "What that looked like day to day:",
-    challengePoints: [
-      "Placeholder: a concrete symptom of the problem",
-      "Placeholder: a second concrete symptom of the problem",
-    ],
-    outcomes:
-      "Placeholder: summarize the measurable outcomes and what I would do differently next time.",
-  };
-}
-
-export const APPROACH_STEPS = [
-  { title: "Research", detail: "Focus areas · User needs" },
-  { title: "Synthesis", detail: "Persona · User journey" },
-  { title: "Ideation", detail: "Wireframes · Information architecture · User flows" },
-  { title: "Validation", detail: "High-fidelity designs · Usability testing" },
-];
-
-export const KEY_FEATURES = [
-  {
-    title: "Assigned products in one view",
-    body: "Placeholder: describe the problem this solved, the design decision, and the result.",
-  },
-  {
-    title: "Cost drivers and scenarios",
-    body: "Placeholder: describe the problem this solved, the design decision, and the result.",
-  },
-];
 
 export type GalleryImage = {
   src: string;
