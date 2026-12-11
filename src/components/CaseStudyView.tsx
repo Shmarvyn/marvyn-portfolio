@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useMemo, useState, type CSSProperties } from "react";
-import { caseStudySections, type StudyBlock, type StudyImage } from "@/lib/case-studies";
+import { caseStudySections, type StudyBlock, type StudyImage } from "@/lib/case-study-types";
 import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
 import { Stat } from "./ui";
@@ -68,6 +68,28 @@ function Figure({
   );
 }
 
+function placedHalf(block: StudyBlock) {
+  return block.layout === "columns" && block.type !== "grid";
+}
+
+function groupBlocks(blocks: StudyBlock[]) {
+  const rows: { block: StudyBlock; index: number }[][] = [];
+  blocks.forEach((block, index) => {
+    const last = rows[rows.length - 1];
+    if (
+      placedHalf(block) &&
+      last &&
+      last.every((item) => placedHalf(item.block)) &&
+      last.length < 2
+    ) {
+      last.push({ block, index });
+    } else {
+      rows.push([{ block, index }]);
+    }
+  });
+  return rows;
+}
+
 function studyImages(blocks: StudyBlock[]) {
   const images: StudyImage[] = [];
   const starts: number[] = [];
@@ -125,10 +147,19 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
       className={hasNav ? "study-frame" : "study-frame study-frame-solo"}
     >
       {hasNav ? <StudyNav sections={sections} /> : null}
-      <div
-        className={`flex w-full min-w-0 flex-col gap-8 md:col-start-1 md:row-start-1 md:gap-12`}
-      >
-      {blocks.map((block, index) => {
+      <div className="flex w-full min-w-0 flex-col gap-8 md:col-start-1 md:row-start-1 md:gap-12">
+      {groupBlocks(blocks).map((row) => {
+        const half = placedHalf(row[0].block);
+        return (
+          <div
+            key={row.map((item) => item.index).join("-")}
+            className={
+              half
+                ? "grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-[var(--gutter)]"
+                : "contents"
+            }
+          >
+            {row.map(({ block, index }) => {
         const key = `${block.type}-${index}`;
         if (block.type === "meta") {
           return (
@@ -226,13 +257,17 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           );
         }
         if (block.type === "grid") {
+          const columns = block.layout === "columns";
+          const sizes = columns
+            ? `(min-width: 1604px) 588px, (min-width: 768px) calc((100vw - 2 * clamp(32px, 5.556vw, 80px) - ${hasNav ? `${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px) - ` : ""}24px) / 2), calc((100vw - 56px) / 2)`
+            : column;
           return (
-            <ul key={key} className="grid w-full gap-4 md:gap-6">
+            <ul key={key} className={`grid w-full gap-4 md:gap-6 ${columns ? "md:grid-cols-2" : ""}`}>
               {block.images.map((image, imageIndex) => (
                 <li key={`${image.src}-${imageIndex}`} className="w-full">
                   <ZoomableImage
                     image={image}
-                    sizes={column}
+                    sizes={sizes}
                     preload={index === firstVisual && imageIndex === 0}
                     onOpen={() => setOpen({ signature, index: starts[index] + imageIndex })}
                   />
@@ -270,6 +305,9 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
             />
+          </div>
+        );
+            })}
           </div>
         );
       })}
