@@ -18,6 +18,30 @@ function columnSizes(hasNav: boolean) {
   return `(min-width: 1360px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin}), calc(100vw - 40px)`;
 }
 
+function halfColumnSizes(hasNav: boolean) {
+  const margin = "clamp(32px, 5.556vw, 80px)";
+  const gutter = "clamp(16px, 1.667vw, 24px)";
+  if (hasNav) {
+    return `(min-width: 1604px) 588px, (min-width: 768px) calc((100vw - 2 * ${margin} - ${STUDY_NAV_WIDTH}px - 2 * ${gutter}) / 2), calc(100vw - 40px)`;
+  }
+  return `(min-width: 1360px) 588px, (min-width: 768px) calc((100vw - 2 * ${margin} - ${gutter}) / 2), calc(100vw - 40px)`;
+}
+
+/** Level-2 headings that open a hi-fidelity design section. */
+function isHiFiHeading(text: string) {
+  return /^hi(?:gh)?[\s-]+fidelity\b/i.test(text.trim());
+}
+
+function hiFiFlags(blocks: StudyBlock[]): boolean[] {
+  return blocks.reduce<boolean[]>((flags, block) => {
+    const previous = flags.length > 0 ? flags[flags.length - 1] : false;
+    const on =
+      block.type === "heading" && block.level === 2 ? isHiFiHeading(block.text) : previous;
+    flags.push(on);
+    return flags;
+  }, []);
+}
+
 function StudyImageView({
   image,
   sizes,
@@ -64,6 +88,34 @@ function Figure({
       {label ? <p className="t-label text-ink-3">{label}</p> : null}
       <ZoomableImage image={image} sizes={sizes} preload={preload} onOpen={onOpen} />
       {caption ? <figcaption className="t-small text-center text-ink-3">{caption}</figcaption> : null}
+    </figure>
+  );
+}
+
+function ScreenWithCaption({
+  image,
+  label,
+  caption,
+  sizes,
+  preload = false,
+  onOpen,
+}: {
+  image: StudyImage;
+  label?: string;
+  caption?: string;
+  sizes: string;
+  preload?: boolean;
+  onOpen: () => void;
+}) {
+  const text = caption ?? label;
+  const kicker = caption && label ? label : undefined;
+  return (
+    <figure className="grid w-full grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-x-[var(--gutter)]">
+      <ZoomableImage image={image} sizes={sizes} preload={preload} onOpen={onOpen} />
+      <figcaption className="flex flex-col gap-2 md:pt-1">
+        {kicker ? <p className="t-label text-ink-3">{kicker}</p> : null}
+        {text ? <p className="t-body text-ink-2">{text}</p> : null}
+      </figcaption>
     </figure>
   );
 }
@@ -118,6 +170,8 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
   const firstVisual = blocks.findIndex((block) => block.type === "image" || block.type === "grid");
   const hasNav = sections.length > 0;
   const column = columnSizes(hasNav);
+  const half = halfColumnSizes(hasNav);
+  const hiFi = hiFiFlags(blocks);
 
   return (
     <div
@@ -213,6 +267,21 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           );
         }
         if (block.type === "image") {
+          const beside = hiFi[index] && Boolean(block.label || block.caption);
+          const openImage = () => setOpen({ signature, index: starts[index] });
+          if (beside) {
+            return (
+              <ScreenWithCaption
+                key={key}
+                image={block.image}
+                label={block.label}
+                caption={block.caption}
+                sizes={half}
+                preload={index === firstVisual}
+                onOpen={openImage}
+              />
+            );
+          }
           return (
             <Figure
               key={key}
@@ -221,7 +290,7 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               caption={block.caption}
               sizes={column}
               preload={index === firstVisual}
-              onOpen={() => setOpen({ signature, index: starts[index] })}
+              onOpen={openImage}
             />
           );
         }
