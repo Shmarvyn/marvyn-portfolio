@@ -127,6 +127,7 @@ function studyImages(blocks: StudyBlock[]) {
     starts.push(images.length);
     if (block.type === "image") images.push(block.image);
     else if (block.type === "grid") images.push(...block.images);
+    else if (block.type === "columns") images.push(...block.items.map((item) => item.image));
     else if (block.type === "tiles") images.push(...block.items.map((item) => item.image));
   }
   return { images, starts };
@@ -167,7 +168,9 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
     index: null,
   });
   const openIndex = open.signature === signature ? open.index : null;
-  const firstVisual = blocks.findIndex((block) => block.type === "image" || block.type === "grid");
+  const firstVisual = blocks.findIndex(
+    (block) => block.type === "image" || block.type === "grid" || block.type === "columns",
+  );
   const hasNav = sections.length > 0;
   const column = columnSizes(hasNav);
   const half = halfColumnSizes(hasNav);
@@ -266,6 +269,19 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
             </blockquote>
           );
         }
+        if (block.type === "quotes") {
+          return (
+            <ul key={key} className="grid w-full grid-cols-1 gap-4 md:grid-cols-3 md:gap-x-[var(--gutter)]">
+              {block.items.map((text) => (
+                <li key={text}>
+                  <blockquote className="h-full rounded-[4px] border border-line p-5">
+                    <p className="t-body text-ink">{text}</p>
+                  </blockquote>
+                </li>
+              ))}
+            </ul>
+          );
+        }
         if (block.type === "image") {
           const beside = hiFi[index] && Boolean(block.label || block.caption);
           const openImage = () => setOpen({ signature, index: starts[index] });
@@ -292,6 +308,30 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               preload={index === firstVisual}
               onOpen={openImage}
             />
+          );
+        }
+        if (block.type === "columns") {
+          return (
+            <div key={key} className="flex w-full flex-col gap-4">
+              {block.label ? <p className="t-label text-ink-3">{block.label}</p> : null}
+              <ul className="grid w-full grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-[var(--gutter)]">
+                {block.items.map((item, itemIndex) => (
+                  <li key={`${item.image.src}-${itemIndex}`}>
+                    <figure className="flex w-full flex-col gap-3">
+                      <ZoomableImage
+                        image={item.image}
+                        sizes={half}
+                        preload={index === firstVisual && itemIndex === 0}
+                        onOpen={() => setOpen({ signature, index: starts[index] + itemIndex })}
+                      />
+                      {item.caption ? (
+                        <figcaption className="t-small text-center text-ink-3">{item.caption}</figcaption>
+                      ) : null}
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            </div>
           );
         }
         if (block.type === "grid") {
