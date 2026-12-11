@@ -40,7 +40,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
       <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
-        <div className={`${hasNav ? "study-column" : "w-full max-w-[1440px]"} flex flex-col gap-8 md:gap-10`}>
+        <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
           <nav aria-label="Breadcrumb" className="t-small text-ink-2">
             <Link href="/product-design" className="underline-offset-4 hover:underline">
               ← Product Design

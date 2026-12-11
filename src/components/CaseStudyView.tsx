@@ -7,15 +7,15 @@ import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
 import { Stat } from "./ui";
 
-const CONTENT_MAX = 1440;
+const CONTENT_MAX = 1200;
 
 function columnSizes(hasNav: boolean) {
   const margin = "clamp(32px, 5.556vw, 80px)";
   const gutter = "clamp(16px, 1.667vw, 24px)";
   if (hasNav) {
-    return `(min-width: 1844px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin} - ${STUDY_NAV_WIDTH}px - ${gutter}), calc(100vw - 40px)`;
+    return `(min-width: 1604px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin} - ${STUDY_NAV_WIDTH}px - ${gutter}), calc(100vw - 40px)`;
   }
-  return `(min-width: 1600px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin}), calc(100vw - 40px)`;
+  return `(min-width: 1360px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin}), calc(100vw - 40px)`;
 }
 
 function StudyImageView({
