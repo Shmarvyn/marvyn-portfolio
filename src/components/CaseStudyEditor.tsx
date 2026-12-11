@@ -43,9 +43,7 @@ function blankBlock(type: AddableBlockType): StudyBlock {
 }
 
 function imageRowColumns(block: Extract<StudyBlock, { type: "grid" }>) {
-  if (block.layout === "columns") return true;
-  if (block.layout === "full") return false;
-  return block.images.length !== 3 && block.images.every((image) => image.width <= 1800 && image.height <= 1400);
+  return block.layout === "columns";
 }
 
 export function CaseStudyEditor({ study: initial }: { study: CaseStudy }) {

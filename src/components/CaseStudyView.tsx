@@ -7,22 +7,27 @@ import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
 import { Stat } from "./ui";
 
-const FULL_COLUMN =
-  "(min-width: 1440px) 1280px, (min-width: 768px) calc(100vw - 160px), calc(100vw - 40px)";
-const NARROW_COLUMN = `(min-width: 768px) calc(min(100vw, 1920px) - 2 * clamp(32px, 5.556vw, 80px) - ${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px)), calc(100vw - 40px)`;
+const CONTENT_MAX = 1200;
 
-function frameClass(image: StudyImage) {
-  return image.width < 480 ? "mx-auto w-fit max-w-full" : "w-full";
+function columnSizes(hasNav: boolean) {
+  const margin = "clamp(32px, 5.556vw, 80px)";
+  const gutter = "clamp(16px, 1.667vw, 24px)";
+  if (hasNav) {
+    return `(min-width: 1604px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin} - ${STUDY_NAV_WIDTH}px - ${gutter}), calc(100vw - 40px)`;
+  }
+  return `(min-width: 1360px) ${CONTENT_MAX}px, (min-width: 768px) calc(100vw - 2 * ${margin}), calc(100vw - 40px)`;
 }
 
 function StudyImageView({
   image,
   sizes,
   preload = false,
+  icon = false,
 }: {
   image: StudyImage;
   sizes: string;
   preload?: boolean;
+  icon?: boolean;
 }) {
   return (
     <Image
@@ -32,10 +37,9 @@ function StudyImageView({
       height={image.height}
       quality={image.animated ? undefined : 90}
       unoptimized={image.animated}
-      sizes={sizes}
+      sizes={icon ? "32px" : sizes}
       preload={preload}
-      style={{ maxWidth: image.width }}
-      className="h-auto w-full rounded-[4px] border border-line bg-placeholder"
+      className={`h-auto rounded-[4px] border border-line bg-placeholder ${icon ? "w-full max-w-[32px]" : "w-full"}`}
     />
   );
 }
@@ -56,16 +60,12 @@ function Figure({
   onOpen: () => void;
 }) {
   return (
-    <figure className={`flex flex-col gap-3 ${frameClass(image)}`}>
+    <figure className="flex w-full flex-col gap-3">
       {label ? <p className="t-label text-ink-3">{label}</p> : null}
       <ZoomableImage image={image} sizes={sizes} preload={preload} onOpen={onOpen} />
       {caption ? <figcaption className="t-small text-center text-ink-3">{caption}</figcaption> : null}
     </figure>
   );
-}
-
-function sideBySide(images: StudyImage[]) {
-  return images.length !== 3 && images.every((image) => image.width <= 1800 && image.height <= 1400);
 }
 
 function placedHalf(block: StudyBlock) {
@@ -106,11 +106,13 @@ function ZoomableImage({
   image,
   sizes,
   preload = false,
+  icon = false,
   onOpen,
 }: {
   image: StudyImage;
   sizes: string;
   preload?: boolean;
+  icon?: boolean;
   onOpen: () => void;
 }) {
   return (
@@ -119,9 +121,9 @@ function ZoomableImage({
       onClick={onOpen}
       aria-haspopup="dialog"
       aria-label={`Enlarge: ${image.alt}`}
-      className="block w-full max-w-full cursor-zoom-in text-left"
+      className={`block cursor-zoom-in text-left ${icon ? "w-full max-w-[32px]" : "w-full max-w-full"}`}
     >
-      <StudyImageView image={image} sizes={sizes} preload={preload} />
+      <StudyImageView image={image} sizes={sizes} preload={preload} icon={icon} />
     </button>
   );
 }
@@ -137,19 +139,15 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
   const openIndex = open.signature === signature ? open.index : null;
   const firstVisual = blocks.findIndex((block) => block.type === "image" || block.type === "grid");
   const hasNav = sections.length > 0;
-  const column = hasNav ? NARROW_COLUMN : FULL_COLUMN;
+  const column = columnSizes(hasNav);
 
   return (
     <div
       style={{ "--study-nav": `${STUDY_NAV_WIDTH}px` } as CSSProperties}
-      className={
-        hasNav
-          ? "page-x grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,1fr)_var(--study-nav)] md:items-start md:gap-x-[var(--gutter)] md:gap-y-0"
-          : "page-x flex flex-col gap-8 md:gap-12"
-      }
+      className={hasNav ? "study-frame" : "study-frame study-frame-solo"}
     >
       {hasNav ? <StudyNav sections={sections} /> : null}
-      <div className={`flex min-w-0 flex-col gap-8 md:gap-12 ${hasNav ? "md:col-start-1 md:row-start-1" : ""}`}>
+      <div className="flex w-full min-w-0 flex-col gap-8 md:col-start-1 md:row-start-1 md:gap-12">
       {groupBlocks(blocks).map((row) => {
         const half = placedHalf(row[0].block);
         return (
@@ -259,19 +257,14 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
           );
         }
         if (block.type === "grid") {
-          const columns =
-            block.layout === "columns"
-              ? true
-              : block.layout === "full"
-                ? false
-                : sideBySide(block.images);
+          const columns = block.layout === "columns";
           const sizes = columns
-            ? `(min-width: 768px) calc((${hasNav ? `min(100vw, 1920px) - 2 * clamp(32px, 5.556vw, 80px) - ${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px)` : "min(100vw, 1920px) - 160px"} - 24px) / 2), calc(100vw - 40px)`
+            ? `(min-width: 1604px) 588px, (min-width: 768px) calc((100vw - 2 * clamp(32px, 5.556vw, 80px) - ${hasNav ? `${STUDY_NAV_WIDTH}px - clamp(16px, 1.667vw, 24px) - ` : ""}24px) / 2), calc((100vw - 56px) / 2)`
             : column;
           return (
-            <ul key={key} className={`grid gap-4 md:gap-6 ${columns ? "md:grid-cols-2" : ""}`}>
+            <ul key={key} className={`grid w-full gap-4 md:gap-6 ${columns ? "md:grid-cols-2" : ""}`}>
               {block.images.map((image, imageIndex) => (
-                <li key={`${image.src}-${imageIndex}`} className={frameClass(image)}>
+                <li key={`${image.src}-${imageIndex}`} className="w-full">
                   <ZoomableImage
                     image={image}
                     sizes={sizes}
@@ -289,8 +282,9 @@ export function CaseStudyBlocks({ blocks }: { blocks: StudyBlock[] }) {
               {block.items.map((item, itemIndex) => (
                 <li key={item.label} className="flex flex-col items-start gap-4">
                   <ZoomableImage
+                    icon
                     image={item.image}
-                    sizes="180px"
+                    sizes="32px"
                     onOpen={() => setOpen({ signature, index: starts[index] + itemIndex })}
                   />
                   <p className="t-label text-ink-3">{item.label}</p>

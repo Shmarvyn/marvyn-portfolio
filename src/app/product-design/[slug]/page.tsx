@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { CaseStudyBlocks } from "@/components/CaseStudyView";
 import { SESSION_COOKIE, isValidSession } from "@/lib/auth";
 import { getCaseStudy } from "@/lib/case-studies";
+import { caseStudySections } from "@/lib/case-study-types";
 import { PROJECTS, getNextProject, getProject } from "@/lib/content";
 
 type Params = { slug: string };
@@ -40,28 +41,31 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
   const next = getNextProject(project.slug);
   const unlocked = await isValidSession((await cookies()).get(SESSION_COOKIE)?.value);
+  const hasNav = caseStudySections(study.blocks).sections.length > 0;
 
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
-      <header className="page-x flex flex-col gap-8 pt-[calc(var(--nav-h)+40px)] md:gap-10 md:pt-[calc(var(--nav-h)+64px)]">
-        <div className="flex items-baseline justify-between gap-4">
-          <nav aria-label="Breadcrumb" className="t-small text-ink-2">
-            <Link href="/product-design" className="underline-offset-4 hover:underline">
-              ← Product Design
-            </Link>
-            <span aria-hidden> / </span>
-            <span aria-current="page">{project.title}</span>
-          </nav>
-          {unlocked ? (
-            <Link href={`/product-design/${project.slug}/edit`} className="t-label shrink-0 text-ink-2 underline-offset-4 hover:text-ink hover:underline">
-              Edit
-            </Link>
+      <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
+        <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
+          <div className="flex items-baseline justify-between gap-4">
+            <nav aria-label="Breadcrumb" className="t-small text-ink-2">
+              <Link href="/product-design" className="underline-offset-4 hover:underline">
+                ← Product Design
+              </Link>
+              <span aria-hidden> / </span>
+              <span aria-current="page">{project.title}</span>
+            </nav>
+            {unlocked ? (
+              <Link href={`/product-design/${project.slug}/edit`} className="t-label shrink-0 text-ink-2 underline-offset-4 hover:text-ink hover:underline">
+                Edit
+              </Link>
+            ) : null}
+          </div>
+          <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
+          {study.lede ? (
+            <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
           ) : null}
         </div>
-        <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
-        {study.lede ? (
-          <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
-        ) : null}
       </header>
 
       <CaseStudyBlocks blocks={study.blocks} />
