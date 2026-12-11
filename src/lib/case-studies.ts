@@ -22,6 +22,12 @@ export type StudyBlock =
   | { type: "quote"; text: string; attribution?: string }
   | { type: "image"; image: StudyImage; label?: string; caption?: string }
   | { type: "grid"; images: StudyImage[] }
+  | {
+      type: "columns";
+      label?: string;
+      items: { image: StudyImage; caption?: string }[];
+    }
+  | { type: "quotes"; items: string[] }
   | { type: "tiles"; items: { image: StudyImage; label: string }[] }
   | { type: "video"; vimeoId: string; title: string };
 
@@ -305,50 +311,56 @@ export const CASE_STUDIES: CaseStudy[] = [
         "text": "Hi-fidelity Designs"
       },
       {
-        "type": "image",
-        "image": {
-          "src": "/images/product-design/nike-development-hub/09.webp",
-          "width": 1725,
-          "height": 963,
-          "alt": "Development Hub dashboard greeting Taylor, with product counts and a grid of assigned Vomero Premium shoes.",
-          "animated": false
-        },
+        "type": "columns",
         "label": "DASHBOARD",
-        "caption": "Products Assigned - Grid View"
+        "items": [
+          {
+            "image": {
+              "src": "/images/product-design/nike-development-hub/09.webp",
+              "width": 1725,
+              "height": 963,
+              "alt": "Development Hub dashboard greeting Taylor, with product counts and a grid of assigned Vomero Premium shoes.",
+              "animated": false
+            },
+            "caption": "Products Assigned - Grid View"
+          },
+          {
+            "image": {
+              "src": "/images/product-design/nike-development-hub/10.webp",
+              "width": 1725,
+              "height": 963,
+              "alt": "Development Hub dashboard in list view, with style number, status, season, and developer columns.",
+              "animated": false
+            },
+            "caption": "Products Assigned - List View"
+          }
+        ]
       },
       {
-        "type": "image",
-        "image": {
-          "src": "/images/product-design/nike-development-hub/10.webp",
-          "width": 1725,
-          "height": 963,
-          "alt": "Development Hub dashboard in list view, with style number, status, season, and developer columns.",
-          "animated": false
-        },
-        "caption": "Products Assigned - List View"
-      },
-      {
-        "type": "image",
-        "image": {
-          "src": "/images/product-design/nike-development-hub/11.webp",
-          "width": 1725,
-          "height": 963,
-          "alt": "Product details page for Vomero Premium showing the cost breakdown table and performance risks.",
-          "animated": false
-        },
+        "type": "columns",
         "label": "DETAIL PAGE / SCENARIO PLANNING",
-        "caption": "Product Details - CBD (Cost Breakdown)"
-      },
-      {
-        "type": "image",
-        "image": {
-          "src": "/images/product-design/nike-development-hub/12.webp",
-          "width": 1725,
-          "height": 963,
-          "alt": "Product details cost breakdown with a material number selected.",
-          "animated": false
-        },
-        "caption": "Product Details - Version History & Scenario Planning"
+        "items": [
+          {
+            "image": {
+              "src": "/images/product-design/nike-development-hub/11.webp",
+              "width": 1725,
+              "height": 963,
+              "alt": "Product details page for Vomero Premium showing the cost breakdown table and performance risks.",
+              "animated": false
+            },
+            "caption": "Product Details - CBD (Cost Breakdown)"
+          },
+          {
+            "image": {
+              "src": "/images/product-design/nike-development-hub/12.webp",
+              "width": 1725,
+              "height": 963,
+              "alt": "Product details cost breakdown with a material number selected.",
+              "animated": false
+            },
+            "caption": "Product Details - Version History & Scenario Planning"
+          }
+        ]
       },
       {
         "type": "image",
@@ -378,21 +390,25 @@ export const CASE_STUDIES: CaseStudy[] = [
         "text": "Future State"
       },
       {
-        "type": "grid",
-        "images": [
+        "type": "columns",
+        "items": [
           {
-            "src": "/images/product-design/nike-development-hub/14.webp",
-            "width": 1725,
-            "height": 971,
-            "alt": "Dark future-state product page for Vomero Premium, with a large shoe, performance risks, and a BOM breakdown.",
-            "animated": false
+            "image": {
+              "src": "/images/product-design/nike-development-hub/14.webp",
+              "width": 1725,
+              "height": 971,
+              "alt": "Dark future-state product page for Vomero Premium, with a large shoe, performance risks, and a BOM breakdown.",
+              "animated": false
+            }
           },
           {
-            "src": "/images/product-design/nike-development-hub/15.webp",
-            "width": 1725,
-            "height": 971,
-            "alt": "Dark future-state detail of the same shoe, with the swoosh highlighted and a comment about a delayed material.",
-            "animated": false
+            "image": {
+              "src": "/images/product-design/nike-development-hub/15.webp",
+              "width": 1725,
+              "height": 971,
+              "alt": "Dark future-state detail of the same shoe, with the swoosh highlighted and a comment about a delayed material.",
+              "animated": false
+            }
           }
         ]
       },
@@ -472,16 +488,12 @@ export const CASE_STUDIES: CaseStudy[] = [
         "text": "User Testimonials"
       },
       {
-        "type": "quote",
-        "text": "“I like the clean formatting & easy navigation”"
-      },
-      {
-        "type": "quote",
-        "text": "“This will be really helpful in scenario planning and sharing ideas”"
-      },
-      {
-        "type": "quote",
-        "text": "“I really like that all of my projects are in one place”"
+        "type": "quotes",
+        "items": [
+          "“I like the clean formatting & easy navigation”",
+          "“This will be really helpful in scenario planning and sharing ideas”",
+          "“I really like that all of my projects are in one place”"
+        ]
       },
       {
         "type": "heading",
