@@ -74,7 +74,7 @@ function uniqueSectionId(text: string, seen: Map<string, number>) {
 export const CASE_STUDIES: CaseStudy[] = [
     {
     "slug": "nike-development-hub",
-    "title": "Nike Development Hub",
+    "title": "Nike Footwear Development Hub",
     "blocks": [
       {
         "type": "image",
