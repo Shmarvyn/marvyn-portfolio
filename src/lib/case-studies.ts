@@ -8,7 +8,7 @@ import fs from "fs";
 import path from "path";
 import type { BlockLayout, CaseStudy, StudyBlock, StudyImage } from "./case-study-types";
 
-export type { BlockLayout, CaseStudy, StudyBlock, StudyImage } from "./case-study-types";
+export type { BlockLayout, CaseStudy, StudyBlock, StudyImage, StudySection } from "./case-study-types";
 
 const DATA_FILE = path.join(process.cwd(), "src/data/case-studies.json");
 const IMAGE_SRC = /^\/images\/product-design\/[a-z0-9-]+\/[A-Za-z0-9._-]+$/;
@@ -151,6 +151,33 @@ function blockOf(value: unknown): StudyBlock | null {
       },
       block.layout,
     );
+  }
+  if (block.type === "columns" && Array.isArray((value as { items?: unknown }).items)) {
+    const items = [];
+    for (const item of (value as { items: unknown[] }).items) {
+      if (!item || typeof item !== "object") return null;
+      const image = imageOf((item as { image?: unknown }).image);
+      const caption = text((item as { caption?: unknown }).caption ?? "", 400);
+      if (!image || caption === null) return null;
+      items.push({ image, ...(caption ? { caption } : {}) });
+    }
+    if (items.length < 1 || items.length > 4) return null;
+    const label = text((value as { label?: unknown }).label ?? "", 80);
+    if (label === null) return null;
+    return withLayout(
+      { type: "columns" as const, items, ...(label ? { label } : {}) },
+      block.layout,
+    );
+  }
+  if (block.type === "quotes" && Array.isArray((value as { items?: unknown }).items)) {
+    const items = [];
+    for (const item of (value as { items: unknown[] }).items) {
+      const line = text(item, 1000);
+      if (line === null) return null;
+      items.push(line);
+    }
+    if (items.length < 1 || items.length > 6) return null;
+    return withLayout({ type: "quotes" as const, items }, block.layout);
   }
   if (block.type === "grid" && Array.isArray((value as { images?: unknown }).images)) {
     const images = [];

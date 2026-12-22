@@ -16,6 +16,8 @@ const BLOCK_LABEL: Record<StudyBlock["type"], string> = {
   heading: "Heading",
   image: "Image",
   grid: "Image row",
+  columns: "Screen columns",
+  quotes: "Quotes",
   quote: "Quote",
   metrics: "Metrics",
   meta: "Details",
@@ -394,6 +396,63 @@ function BlockFields({
         onCaption={(caption) => onChange({ ...block, caption })}
         upload={upload}
       />
+    );
+  }
+  if (block.type === "columns") {
+    return (
+      <div className="flex flex-col gap-4">
+        <input
+          value={block.label ?? ""}
+          onChange={(event) => onChange({ ...block, label: event.target.value || undefined })}
+          placeholder="Label"
+          className={`${field} t-label`}
+          aria-label="Column group label"
+        />
+        {block.items.map((item, itemIndex) => (
+          <div key={`${item.image.src}-${itemIndex}`} className="flex flex-col gap-2">
+            <ImagePreview image={item.image} />
+            <input
+              value={item.caption ?? ""}
+              onChange={(event) =>
+                onChange({
+                  ...block,
+                  items: block.items.map((entry, entryIndex) =>
+                    entryIndex === itemIndex
+                      ? { ...entry, caption: event.target.value || undefined }
+                      : entry,
+                  ),
+                })
+              }
+              placeholder="Caption"
+              className={`${field} t-small`}
+              aria-label="Screen caption"
+            />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (block.type === "quotes") {
+    return (
+      <div className="flex flex-col gap-3">
+        {block.items.map((item, itemIndex) => (
+          <textarea
+            key={itemIndex}
+            value={item}
+            rows={3}
+            onChange={(event) =>
+              onChange({
+                ...block,
+                items: block.items.map((entry, entryIndex) =>
+                  entryIndex === itemIndex ? event.target.value : entry,
+                ),
+              })
+            }
+            className={`${field} t-body resize-y`}
+            aria-label={`Quote ${itemIndex + 1}`}
+          />
+        ))}
+      </div>
     );
   }
   if (block.type === "grid") {

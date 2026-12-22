@@ -17,6 +17,12 @@ export type StudyBlock = (
   | { type: "quote"; text: string; attribution?: string }
   | { type: "image"; image: StudyImage; label?: string; caption?: string }
   | { type: "grid"; images: StudyImage[] }
+  | {
+      type: "columns";
+      label?: string;
+      items: { image: StudyImage; caption?: string }[];
+    }
+  | { type: "quotes"; items: string[] }
   | { type: "tiles"; items: { image: StudyImage; label: string }[] }
   | { type: "video"; vimeoId: string; title: string }
 ) & { layout?: BlockLayout };
