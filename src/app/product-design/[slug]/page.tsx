@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { CaseStudyBlocks } from "@/components/CaseStudyView";
 import { NikeDevHubHeader, NikeDevHubStudy } from "@/components/NikeDevHubStudy";
-import { caseStudySections, getCaseStudy } from "@/lib/case-studies";
+import { SESSION_COOKIE, isValidSession } from "@/lib/auth";
+import { getCaseStudy } from "@/lib/case-studies";
+import { caseStudySections } from "@/lib/case-study-types";
 import { PROJECTS, getNextProject, getProject } from "@/lib/content";
 
 type Params = { slug: string };
+
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams(): Params[] {
   return PROJECTS.map((project) => ({ slug: project.slug }));
@@ -36,6 +41,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   if (!project || !study) notFound();
 
   const next = getNextProject(project.slug);
+  const unlocked = await isValidSession((await cookies()).get(SESSION_COOKIE)?.value);
   const nikeHub = project.slug === "nike-development-hub";
   const hasNav = nikeHub || caseStudySections(study.blocks).sections.length > 0;
   const breadcrumb = (
@@ -47,21 +53,39 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
       <span aria-current="page">{nikeHub ? "Nike Development Hub" : project.title}</span>
     </nav>
   );
+  const editLink = unlocked ? (
+    <Link
+      href={`/product-design/${project.slug}/edit`}
+      className="t-label shrink-0 text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+    >
+      Edit
+    </Link>
+  ) : null;
 
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
       {nikeHub ? (
-        <NikeDevHubHeader breadcrumb={breadcrumb} />
+        <NikeDevHubHeader
+          breadcrumb={
+            <div className="flex items-baseline justify-between gap-4">
+              {breadcrumb}
+              {editLink}
+            </div>
+          }
+        />
       ) : (
-      <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
-        <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
-          {breadcrumb}
-          <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
-          {study.lede ? (
-            <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
-          ) : null}
-        </div>
-      </header>
+        <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
+          <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
+            <div className="flex items-baseline justify-between gap-4">
+              {breadcrumb}
+              {editLink}
+            </div>
+            <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
+            {study.lede ? (
+              <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
+            ) : null}
+          </div>
+        </header>
       )}
 
       {nikeHub ? <NikeDevHubStudy /> : <CaseStudyBlocks blocks={study.blocks} />}
