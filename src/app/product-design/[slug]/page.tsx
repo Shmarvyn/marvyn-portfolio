@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CaseStudyBlocks } from "@/components/CaseStudyView";
+import { NikeDevHubHeader, NikeDevHubStudy } from "@/components/NikeDevHubStudy";
 import { caseStudySections, getCaseStudy } from "@/lib/case-studies";
 import { PROJECTS, getNextProject, getProject } from "@/lib/content";
 
@@ -35,27 +36,35 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
   if (!project || !study) notFound();
 
   const next = getNextProject(project.slug);
-  const hasNav = caseStudySections(study.blocks).sections.length > 0;
+  const nikeHub = project.slug === "nike-development-hub";
+  const hasNav = nikeHub || caseStudySections(study.blocks).sections.length > 0;
+  const breadcrumb = (
+    <nav aria-label="Breadcrumb" className="t-small text-ink-2">
+      <Link href="/product-design" className="underline-offset-4 hover:underline">
+        ← Product Design
+      </Link>
+      <span aria-hidden> / </span>
+      <span aria-current="page">{nikeHub ? "Nike Development Hub" : project.title}</span>
+    </nav>
+  );
 
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
+      {nikeHub ? (
+        <NikeDevHubHeader breadcrumb={breadcrumb} />
+      ) : (
       <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
         <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
-          <nav aria-label="Breadcrumb" className="t-small text-ink-2">
-            <Link href="/product-design" className="underline-offset-4 hover:underline">
-              ← Product Design
-            </Link>
-            <span aria-hidden> / </span>
-            <span aria-current="page">{project.title}</span>
-          </nav>
+          {breadcrumb}
           <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
           {study.lede ? (
             <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
           ) : null}
         </div>
       </header>
+      )}
 
-      <CaseStudyBlocks blocks={study.blocks} />
+      {nikeHub ? <NikeDevHubStudy /> : <CaseStudyBlocks blocks={study.blocks} />}
 
       <section aria-label="Next project" className="group relative bg-subtle py-14 md:py-24">
         <div className="page-x grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-x-[var(--gutter)]">
