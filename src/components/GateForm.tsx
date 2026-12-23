@@ -48,14 +48,14 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
       noValidate
     >
       <input type="hidden" name="next" value={next} />
-      <label htmlFor="gate-password" className="t-label text-ink-3">
+      <label htmlFor="gate-password" className="t-small font-medium text-ink">
         Password
       </label>
       <div
         className={`flex items-center rounded-[4px] border bg-page transition-shadow ${
           error
             ? "border-signal shadow-[0_0_0_1px_var(--signal)]"
-            : "border-line focus-within:border-ink focus-within:shadow-[0_0_0_1px_var(--ink)]"
+            : "border-ink-3 focus-within:border-ink focus-within:shadow-[0_0_0_1px_var(--ink)]"
         }`}
       >
         <input
@@ -69,7 +69,8 @@ export function GateForm({ next, initialError }: { next: string; initialError: b
           aria-invalid={error}
           aria-describedby={error ? "gate-error" : undefined}
           onChange={() => error && setError(false)}
-          className="t-body h-12 min-w-0 flex-1 bg-transparent px-4 text-ink outline-none"
+          placeholder="Enter password"
+          className="t-body h-12 min-w-0 flex-1 bg-transparent px-4 text-ink outline-none placeholder:text-ink-3"
         />
         <button
           type="button"
