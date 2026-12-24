@@ -74,7 +74,7 @@ function uniqueSectionId(text: string, seen: Map<string, number>) {
 export const CASE_STUDIES: CaseStudy[] = [
     {
     "slug": "nike-development-hub",
-    "title": "Nike Footwear Development Hub",
+    "title": "Nike Footwear Development",
     "blocks": [
       {
         "type": "image",
@@ -532,7 +532,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     "slug": "nike-color-hub",
-    "title": "Nike Color Hub",
+    "title": "Nike ColorHub",
     "blocks": [
       {
         "type": "image",
@@ -1233,7 +1233,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     "slug": "nike-bill-of-materials",
-    "title": "Nike Bill of Materials",
+    "title": "Nike Apparel Bill of Materials",
     "blocks": [
       {
         "type": "image",
@@ -1333,7 +1333,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     "slug": "orange-tours",
-    "title": "A website that helps\nadventurers find their trip",
+    "title": "Orange Tours",
     "blocks": [
       {
         "type": "image",
@@ -1750,7 +1750,7 @@ export const CASE_STUDIES: CaseStudy[] = [
   },
   {
     "slug": "quality-chain-corp",
-    "title": "Website Refresh & Optimization",
+    "title": "Quality Chain Corp.",
     "blocks": [
       {
         "type": "image",

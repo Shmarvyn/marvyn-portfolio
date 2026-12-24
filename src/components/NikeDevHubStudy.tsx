@@ -12,9 +12,9 @@ const IMG = "/images/product-design/nike-development-hub";
 const SECTIONS: StudySection[] = [
   { id: "impact-metrics", label: "Impact Metrics" },
   { id: "overview", label: "Overview" },
-  { id: "the-challenge", label: "The Challenge" },
+  { id: "the-challenge", label: "Challenge" },
   { id: "approach", label: "Approach" },
-  { id: "research", label: "Research" },
+  { id: "research", label: "Research and Synthesis" },
   { id: "solution", label: "Solution" },
   { id: "outcomes-and-learnings", label: "Outcomes & Learnings" },
 ];
@@ -109,8 +109,8 @@ const METRICS = [
 ];
 
 const STEPS = [
-  { n: "01", title: "Research", detail: "Focus areas · User needs" },
-  { n: "02", title: "Synthesis", detail: "Persona · User journey" },
+  { n: "01", title: "Research & Synthesis", detail: "Interviews + shadowing · Persona · User journey" },
+  { n: "02", title: "Focus Areas", detail: "Business goals + User needs" },
   { n: "03", title: "Ideation", detail: "Wireframes · Information architecture · User flows" },
   { n: "04", title: "Validation", detail: "High-fidelity designs · Usability testing" },
 ];
@@ -535,7 +535,7 @@ export function NikeDevHubStudy() {
         <section id="the-challenge" className="scroll-mt-0 pb-16 md:pb-24">
           <Rule />
           <div className="pt-6">
-            <LabelRow label="The Challenge">
+            <LabelRow label="Challenge">
               <p className="t-h3">
                 An outdated, manual product-development process across disconnected tools created{" "}
                 <strong className="font-bold">data inconsistency</strong>,{" "}
@@ -544,8 +544,10 @@ export function NikeDevHubStudy() {
               </p>
               <p className="t-body text-ink-2">What that looked like day to day:</p>
               <ul className="t-body list-none text-ink-2">
-                <li>• Tech Devs couldn’t get a complete material + labor cost picture in one surface</li>
-                <li>• Previous BOMS and CBDs were hard or impossible to retrieve for comparison</li>
+                <li>• Incomplete material & labor picture in one surface</li>
+                <li>• Previous BOMs hard or impossible to retrieve for comparison</li>
+                <li>• Single material updates slow to reflect and hard to trust</li>
+                <li>• Tool-hopping across Excel, email, and shared drives</li>
               </ul>
             </LabelRow>
           </div>
@@ -585,7 +587,7 @@ export function NikeDevHubStudy() {
         <section id="research" className="scroll-mt-0 py-16 md:py-24">
           <Rule />
           <div className="flex flex-col gap-6 pt-6">
-            <p className="t-label text-ink-3">Research</p>
+            <p className="t-label text-ink-3">Research & Synthesis</p>
             <div className="max-w-[46rem]">
               <p className="t-h3">10 User interviews and job shadows were conducted.</p>
               <p className="t-body mt-2 text-ink-2">
@@ -633,7 +635,7 @@ export function NikeDevHubStudy() {
           <div className="relative mt-8 aspect-[1060/675] w-full overflow-hidden rounded-[4px] border border-line bg-placeholder">
             <iframe
               src="https://player.vimeo.com/video/1187066429"
-              title="Nike Development Hub prototype"
+              title="Nike Footwear Development prototype"
               className="absolute inset-0 h-full w-full"
               allow="autoplay; fullscreen; picture-in-picture"
               allowFullScreen
@@ -708,7 +710,7 @@ export function NikeDevHubHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
     <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
       <div className="flex w-full flex-col gap-10 md:gap-14">
         {breadcrumb}
-        <h1 className="t-h1">Nike Footwear Development Hub</h1>
+        <h1 className="t-h1">Nike Footwear Development</h1>
         <div className="grid items-start gap-8 md:grid-cols-[minmax(0,302px)_minmax(0,302px)_minmax(0,1fr)] md:gap-6">
           <div className="flex flex-col gap-3">
             <p className="t-label text-ink-3">Scope</p>

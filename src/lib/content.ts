@@ -45,7 +45,7 @@ export const PROJECT_CATEGORIES: ProjectCategory[] = ["Product Design", "UX Rese
 export const PROJECTS: Project[] = [
   {
     slug: "nike-development-hub",
-    title: "Nike Dev Hub",
+    title: "Nike Footwear Development",
     category: "Product Design",
     description:
       "Rebuilding a 30+ year product-development workflow into one platform, cutting task time by nearly 90% for Tech Developers across Nike.",
@@ -59,7 +59,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "nike-color-hub",
-    title: "Nike ColorHUB",
+    title: "Nike ColorHub",
     category: "Product Design",
     description:
       "The Nike ColorHUB is an intuitive color library experience integrated into the Digital Creation Ecosystem that enables designers and developers to access, find, use, and manage Nike Colors and Nike Color Palettes.",
@@ -101,7 +101,7 @@ export const PROJECTS: Project[] = [
   },
   {
     slug: "quality-chain-corp",
-    title: "Quality Chain Corp",
+    title: "Quality Chain Corp.",
     category: "Web Design",
     description:
       "Quality Chain Corp. is a popular nation-wide manufacturer of tire chains. They are primarily B2B but offer direct-to-consumers as well.",
