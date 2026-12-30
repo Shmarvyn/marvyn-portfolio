@@ -312,7 +312,7 @@ export const EXPERIENCE = [
   {
     dates: "Apr 2026 – Present",
     company: "Oats Marketing",
-    role: "Senior Web Designer · Portland, OR",
+    role: "Senior Product Designer · Portland, OR",
     summary:
       "Led website redesigns from discovery through launch, with sitemaps and information architecture that improved navigation and increased online bookings by up to 18%.",
   },
