@@ -1,7 +1,7 @@
 [
   {
     "slug": "nike-development-hub",
-    "title": "Nike Footwear Development Hub",
+    "title": "Nike Footwear Development",
     "blocks": [
       {
         "type": "image",
@@ -459,7 +459,7 @@
   },
   {
     "slug": "nike-color-hub",
-    "title": "Nike Color Hub",
+    "title": "Nike ColorHub",
     "blocks": [
       {
         "type": "image",
@@ -1160,7 +1160,7 @@
   },
   {
     "slug": "nike-bill-of-materials",
-    "title": "Nike Bill of Materials",
+    "title": "Nike Apparel Bill of Materials",
     "blocks": [
       {
         "type": "image",
@@ -1260,7 +1260,7 @@
   },
   {
     "slug": "orange-tours",
-    "title": "A website that helps\nadventurers find their trip",
+    "title": "Orange Tours",
     "blocks": [
       {
         "type": "image",
@@ -1677,7 +1677,7 @@
   },
   {
     "slug": "quality-chain-corp",
-    "title": "Website Refresh & Optimization",
+    "title": "Quality Chain Corp.",
     "blocks": [
       {
         "type": "image",

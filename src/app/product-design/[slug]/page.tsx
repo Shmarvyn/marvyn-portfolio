@@ -4,18 +4,30 @@ import Link from "next/link";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { CaseStudyBlocks } from "@/components/CaseStudyView";
+import { NikeBomHeader, NikeBomStudy } from "@/components/NikeBomStudy";
+import { NikeColorHubHeader, NikeColorHubStudy } from "@/components/NikeColorHubStudy";
 import { NikeDevHubHeader, NikeDevHubStudy } from "@/components/NikeDevHubStudy";
+import { OrangeToursHeader, OrangeToursStudy } from "@/components/OrangeToursStudy";
+import { QualityChainHeader, QualityChainStudy } from "@/components/QualityChainStudy";
 import { SESSION_COOKIE, isValidSession } from "@/lib/auth";
 import { getCaseStudy } from "@/lib/case-studies";
 import { caseStudySections } from "@/lib/case-study-types";
-import { PROJECTS, getNextProject, getProject } from "@/lib/content";
+import { PUBLISHED_PROJECTS, getNextProject, getProject } from "@/lib/content";
 
 type Params = { slug: string };
+
+const DEDICATED = new Set([
+  "nike-development-hub",
+  "nike-color-hub",
+  "nike-bill-of-materials",
+  "orange-tours",
+  "quality-chain-corp",
+]);
 
 export const dynamic = "force-dynamic";
 
 export function generateStaticParams(): Params[] {
-  return PROJECTS.map((project) => ({ slug: project.slug }));
+  return PUBLISHED_PROJECTS.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({
@@ -42,15 +54,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
 
   const next = getNextProject(project.slug);
   const unlocked = await isValidSession((await cookies()).get(SESSION_COOKIE)?.value);
-  const nikeHub = project.slug === "nike-development-hub";
-  const hasNav = nikeHub || caseStudySections(study.blocks).sections.length > 0;
+  const dedicated = DEDICATED.has(project.slug);
+  const hasNav = dedicated || caseStudySections(study.blocks).sections.length > 0;
+  const breadcrumbTitle =
+    project.slug === "nike-development-hub" ? "Nike Footwear Development" : study.title.replace(/\n/g, " ");
   const breadcrumb = (
     <nav aria-label="Breadcrumb" className="t-small text-ink-2">
       <Link href="/product-design" className="underline-offset-4 hover:underline">
         ← Product Design
       </Link>
       <span aria-hidden> / </span>
-      <span aria-current="page">{nikeHub ? "Nike Development Hub" : project.title}</span>
+      <span aria-current="page">{breadcrumbTitle}</span>
     </nav>
   );
   const editLink = unlocked ? (
@@ -61,34 +75,38 @@ export default async function CaseStudyPage({ params }: { params: Promise<Params
       Edit
     </Link>
   ) : null;
+  const headerBreadcrumb = (
+    <div className="flex items-baseline justify-between gap-4">
+      {breadcrumb}
+      {editLink}
+    </div>
+  );
 
   return (
     <article className="flex flex-col gap-14 pb-24 md:gap-20 md:pb-40">
-      {nikeHub ? (
-        <NikeDevHubHeader
-          breadcrumb={
-            <div className="flex items-baseline justify-between gap-4">
-              {breadcrumb}
-              {editLink}
-            </div>
-          }
-        />
-      ) : (
+      {project.slug === "nike-development-hub" ? <NikeDevHubHeader breadcrumb={headerBreadcrumb} /> : null}
+      {project.slug === "nike-color-hub" ? <NikeColorHubHeader breadcrumb={headerBreadcrumb} /> : null}
+      {project.slug === "nike-bill-of-materials" ? <NikeBomHeader breadcrumb={headerBreadcrumb} /> : null}
+      {project.slug === "orange-tours" ? <OrangeToursHeader breadcrumb={headerBreadcrumb} /> : null}
+      {project.slug === "quality-chain-corp" ? <QualityChainHeader breadcrumb={headerBreadcrumb} /> : null}
+      {!dedicated ? (
         <header className="page-x pt-[calc(var(--nav-h)+40px)] md:pt-[calc(var(--nav-h)+64px)]">
           <div className={`${hasNav ? "study-column" : "w-full max-w-[1200px]"} flex flex-col gap-8 md:gap-10`}>
-            <div className="flex items-baseline justify-between gap-4">
-              {breadcrumb}
-              {editLink}
-            </div>
+            {headerBreadcrumb}
             <h1 className="t-h1 whitespace-pre-line">{study.title}</h1>
             {study.lede ? (
               <p className="t-body max-w-[40rem] whitespace-pre-line text-ink-2 md:t-lead">{study.lede}</p>
             ) : null}
           </div>
         </header>
-      )}
+      ) : null}
 
-      {nikeHub ? <NikeDevHubStudy /> : <CaseStudyBlocks blocks={study.blocks} />}
+      {project.slug === "nike-development-hub" ? <NikeDevHubStudy /> : null}
+      {project.slug === "nike-color-hub" ? <NikeColorHubStudy /> : null}
+      {project.slug === "nike-bill-of-materials" ? <NikeBomStudy /> : null}
+      {project.slug === "orange-tours" ? <OrangeToursStudy /> : null}
+      {project.slug === "quality-chain-corp" ? <QualityChainStudy /> : null}
+      {!dedicated ? <CaseStudyBlocks blocks={study.blocks} /> : null}
 
       <section aria-label="Next project" className="group relative bg-subtle py-14 md:py-24">
         <div className="page-x grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-x-[var(--gutter)]">
