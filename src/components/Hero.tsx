@@ -18,9 +18,9 @@ export function Hero() {
           <p className="t-label col-span-4 text-ink-2 md:col-span-3">Product / UX / Web Designer</p>
           <dl className="t-small col-span-3 col-start-10 hidden flex-col gap-[6px] md:flex">
             <dt className="t-label text-ink-3">Currently</dt>
-            <dd>Senior Web Designer, Oats Marketing</dd>
+            <dd>Senior Product Designer, Oats Marketing</dd>
             <dt className="t-label text-ink-3">Previously</dt>
-            <dd>Senior Digital Product Designer, Nike</dd>
+            <dd>Senior Product Designer, Nike</dd>
           </dl>
         </div>
 
@@ -46,7 +46,7 @@ export function Hero() {
                 </ButtonLink>
               </div>
               <p className="t-small text-ink-3 md:hidden">
-                Currently: Senior Web Designer, Oats Marketing
+                Currently: Senior Product Designer, Oats Marketing
               </p>
             </div>
           </div>
