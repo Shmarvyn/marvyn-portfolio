@@ -16,31 +16,6 @@ export function Tag({
   );
 }
 
-export function Chip({
-  children,
-  active,
-  onClick,
-}: {
-  children: ReactNode;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`t-small cursor-pointer rounded-full border px-3 py-[6px] transition-colors duration-150 ${
-        active
-          ? "border-ink bg-ink text-page"
-          : "border-line text-ink-2 hover:border-ink hover:text-ink"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 /** 14px corner crop marks, the Quiet Ledger image treatment. */
 function CropMarks() {
   const mark = "pointer-events-none absolute size-[14px] border-ink-3/60";
