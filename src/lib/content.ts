@@ -38,9 +38,13 @@ export type Project = {
   /** Role and timeline, when the source page lists them. */
   meta: string;
   cover: ProjectCover;
+  /**
+   * Hidden studies stay in this list, in `case-studies.ts`, and in
+   * `public/images/product-design/`. Set `hidden` to false to restore
+   * the index card, next-project link, and case study URL.
+   */
+  hidden?: boolean;
 };
-
-export const PROJECT_CATEGORIES: ProjectCategory[] = ["Product Design", "UX Research", "Web Design"];
 
 export const PROJECTS: Project[] = [
   {
@@ -118,6 +122,7 @@ export const PROJECTS: Project[] = [
     slug: "checkout",
     title: "Checkout & Go",
     category: "Product Design",
+    hidden: true,
     description:
       "Customers can walk into a store, scan an item’s barcode using the camera on their phone, add the item to their cart, and simply check out using a digital wallet.",
     meta: "",
@@ -132,6 +137,7 @@ export const PROJECTS: Project[] = [
     slug: "klaver-mobile-banking",
     title: "Klaver Mobile Banking",
     category: "Product Design",
+    hidden: true,
     description: "Klaver is a new German bank that wants to break through the frontiers of online banking.",
     meta: "",
     cover: {
@@ -143,13 +149,15 @@ export const PROJECTS: Project[] = [
   },
 ];
 
+export const PUBLISHED_PROJECTS: Project[] = PROJECTS.filter((project) => !project.hidden);
+
 export function getProject(slug: string): Project | undefined {
-  return PROJECTS.find((p) => p.slug === slug);
+  return PUBLISHED_PROJECTS.find((p) => p.slug === slug);
 }
 
 export function getNextProject(slug: string): Project {
-  const i = PROJECTS.findIndex((p) => p.slug === slug);
-  return PROJECTS[(i + 1) % PROJECTS.length];
+  const i = PUBLISHED_PROJECTS.findIndex((p) => p.slug === slug);
+  return PUBLISHED_PROJECTS[(i + 1) % PUBLISHED_PROJECTS.length];
 }
 
 export type GalleryImage = {

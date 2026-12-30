@@ -5,7 +5,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import type { StudyImage, StudySection } from "@/lib/case-studies";
 import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
-import { Tag } from "./ui";
 
 const IMG = "/images/product-design/nike-development-hub";
 
@@ -714,14 +713,6 @@ export function NikeDevHubHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
         {breadcrumb}
         <h1 className="t-h1">Nike Footwear Development</h1>
         <div className="grid items-start gap-8 md:grid-cols-[minmax(0,302px)_minmax(0,302px)_minmax(0,1fr)] md:gap-6">
-          <div className="flex flex-col gap-3">
-            <p className="t-label text-ink-3">Scope</p>
-            <div className="flex flex-wrap gap-2">
-              <Tag>Enterprise</Tag>
-              <Tag>Web app</Tag>
-              <Tag>Internal tool</Tag>
-            </div>
-          </div>
           <p className="t-lead text-ink-2 md:col-start-3">
             Rebuilding a 30+ year product-development workflow into one platform, cutting task time by nearly 90% for Tech Developers across Nike.
           </p>

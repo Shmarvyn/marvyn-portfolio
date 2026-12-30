@@ -9,7 +9,7 @@ import { NikeDevHubHeader, NikeDevHubStudy } from "@/components/NikeDevHubStudy"
 import { OrangeToursHeader, OrangeToursStudy } from "@/components/OrangeToursStudy";
 import { QualityChainHeader, QualityChainStudy } from "@/components/QualityChainStudy";
 import { caseStudySections, getCaseStudy } from "@/lib/case-studies";
-import { PROJECTS, getNextProject, getProject } from "@/lib/content";
+import { PUBLISHED_PROJECTS, getNextProject, getProject } from "@/lib/content";
 
 type Params = { slug: string };
 
@@ -22,7 +22,7 @@ const DEDICATED = new Set([
 ]);
 
 export function generateStaticParams(): Params[] {
-  return PROJECTS.map((project) => ({ slug: project.slug }));
+  return PUBLISHED_PROJECTS.map((project) => ({ slug: project.slug }));
 }
 
 export async function generateMetadata({

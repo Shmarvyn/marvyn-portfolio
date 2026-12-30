@@ -68,7 +68,6 @@ export function NikeBomHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
     <StudyHeader
       breadcrumb={breadcrumb}
       title="Nike Apparel Bill of Materials"
-      tags={["Case Study"]}
       lede="A case-study focused on the apparel side of physical product development."
     />
   );

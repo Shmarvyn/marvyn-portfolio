@@ -149,7 +149,6 @@ export function NikeColorHubHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
     <StudyHeader
       breadcrumb={breadcrumb}
       title="Nike ColorHub"
-      tags={["Enterprise", "Web app", "Internal tool"]}
       lede="The Nike ColorHUB is an intuitive color library experience integrated into the Digital Creation Ecosystem that enables designers and developers to access, find, use, and manage Nike Colors and Nike Color Palettes."
     />
   );

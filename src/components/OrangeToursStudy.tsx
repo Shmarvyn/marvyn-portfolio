@@ -123,7 +123,6 @@ export function OrangeToursHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
     <StudyHeader
       breadcrumb={breadcrumb}
       title="Orange Tours"
-      tags={["Website Refresh", "Brand Identity", "Optimization", "SEO"]}
       lede={
         <>
           <p>A website that helps adventurers find their perfect getaway.</p>

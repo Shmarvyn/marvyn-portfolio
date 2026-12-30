@@ -64,7 +64,6 @@ export function QualityChainHeader({ breadcrumb }: { breadcrumb: ReactNode }) {
     <StudyHeader
       breadcrumb={breadcrumb}
       title="Quality Chain Corp."
-      tags={["Website Refresh", "Optimization", "SEO"]}
       lede="In 2021, we were approached by QCC to give their website a more contemporary makeover. As the lead designer, I oversaw the process from the initial scope of work, to estimation, to design, and to delivery."
     />
   );

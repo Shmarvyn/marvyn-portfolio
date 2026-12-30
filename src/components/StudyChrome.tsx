@@ -5,7 +5,6 @@ import { useState, type CSSProperties, type ReactNode } from "react";
 import type { StudyImage, StudySection } from "@/lib/case-studies";
 import { ImageLightbox } from "./ImageLightbox";
 import { STUDY_NAV_WIDTH, StudyNav } from "./StudyNav";
-import { Tag } from "./ui";
 
 export const STUDY_SIZES =
   "(min-width: 1604px) 1200px, (min-width: 768px) calc(100vw - 2 * clamp(32px, 5.556vw, 80px) - 220px - clamp(16px, 1.667vw, 24px)), calc(100vw - 40px)";
@@ -61,12 +60,10 @@ export function ZoomImage({
 export function StudyHeader({
   breadcrumb,
   title,
-  tags,
   lede,
 }: {
   breadcrumb: ReactNode;
   title: string;
-  tags: string[];
   lede: ReactNode;
 }) {
   return (
@@ -75,14 +72,6 @@ export function StudyHeader({
         {breadcrumb}
         <h1 className="t-h1">{title}</h1>
         <div className="grid items-start gap-8 md:grid-cols-[minmax(0,302px)_minmax(0,302px)_minmax(0,1fr)] md:gap-6">
-          <div className="flex flex-col gap-3">
-            <p className="t-label text-ink-3">Scope</p>
-            <div className="flex flex-wrap gap-2">
-              {tags.map((tag) => (
-                <Tag key={tag}>{tag}</Tag>
-              ))}
-            </div>
-          </div>
           <div className="t-lead text-ink-2 md:col-start-3">{lede}</div>
         </div>
       </div>
