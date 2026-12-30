@@ -214,6 +214,7 @@ const QUOTES = [
   "“This will be really helpful in scenario planning and sharing ideas”",
   "“I really like that all of my projects are in one place”",
 ];
+const QUOTE_BY = "— WHQ Tech Dev";
 
 const REFLECTIONS = [
   {
@@ -674,8 +675,9 @@ export function NikeDevHubStudy() {
           <ul className="mt-8 grid gap-6 md:grid-cols-3">
             {QUOTES.map((quote) => (
               <li key={quote}>
-                <blockquote className="h-full rounded-[4px] border border-line bg-subtle p-6">
+                <blockquote className="flex h-full flex-col gap-6 rounded-[4px] border border-line bg-subtle p-6">
                   <p className="t-h3">{quote}</p>
+                  <p className="t-h3">{QUOTE_BY}</p>
                 </blockquote>
               </li>
             ))}

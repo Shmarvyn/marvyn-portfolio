@@ -99,7 +99,7 @@ export function NikeBomStudy() {
             <p className="t-h3">
               At Nike, physical product developers face the challenge of balancing top-tier material quality with strict cost targets.
             </p>
-            <p className="t-lead text-ink-2">
+            <p className="t-body text-ink-2">
               Leveraging my expertise in UX and product design, I played a key role in designing a tool that would modernize workflows and drive efficiency.
             </p>
           </LabelRow>
@@ -122,7 +122,7 @@ export function NikeBomStudy() {
         <Rule />
         <div className="pt-6">
           <LabelRow label="Challenge">
-            <ul className="t-lead list-disc pl-6 text-ink-2">
+            <ul className="t-body list-disc pl-6 text-ink-2">
               <li>Developers had to balance top-tier material quality against strict cost targets</li>
               <li>The workflow in PPS (Product Process System) was disconnected and manual</li>
               <li>slower decisions and less efficient product development</li>
