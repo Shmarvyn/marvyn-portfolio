@@ -319,7 +319,7 @@ export const EXPERIENCE = [
   {
     dates: "Jun 2024 – Nov 2025",
     company: "Nike",
-    role: "Senior Digital Product Designer · Beaverton, OR",
+    role: "Senior Product Designer · Beaverton, OR",
     summary:
       "Led end-to-end UX for three large-scale products supporting 13,000+ users, modernizing legacy systems and improving production time by 90%.",
   },
